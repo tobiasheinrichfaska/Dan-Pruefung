@@ -12,27 +12,35 @@ th{background:#eee}code{background:#f3f3f3;padding:0 .2rem}.plan{color:#a05a00}
 </head>
 <body>
 <h1>Datenmodell — Dan-Prüfung</h1>
-<p>Erzeugt aus <code>src/logic/model.ts</code>, <code>rules.ts</code>, <code>actions.ts</code> (Stand 2026-12-06).
-Bei Modelländerung neu erzeugen. Geplante, noch nicht gebaute Teile stehen in <span class="plan">Orange</span>
-(Details: <code>docs/planung.md</code>).</p>
+<p>Erzeugt aus <code>src/logic/model.ts</code>, <code>rules.ts</code>, <code>bonus.ts</code>, <code>bruchtest.ts</code>,
+<code>actions.ts</code>, <code>speicher.ts</code>, <code>sicherung.ts</code> (Stand 2026-12-06). Bei Modelländerung neu erzeugen.
+Noch nicht gebaute Teile stehen in <span class="plan">Orange</span> (Details: <code>docs/planung.md</code>).
+Regelgrundlage: DTU PO 2024, Stand 12.09.2026; jede Regelzahl trägt ihre Fundstelle im Code.</p>
 
-<h2>Wurzel (persistiert)</h2>
+<h2>Wurzel (persistiert, Slot <code>bestand</code> im local-vault)</h2>
 <table><tr><th>Feld</th><th>Typ</th><th>Pflicht</th><th>Bedeutung</th></tr>
 <tr><td>version</td><td>1</td><td>ja</td><td>Formatversion</td></tr>
-<tr><td>personen</td><td>Person[]</td><td>ja</td><td>alle angelegten Personen</td></tr></table>
+<tr><td>personen</td><td>Person[]</td><td>ja</td><td>alle angelegten Personen</td></tr>
+<tr><td>katalog</td><td>{stellungen, techniken}</td><td>ja</td><td>eigene Liste (de, optional ko; Technik mit Art hand/fuss/sprung); älterer Stand = leer</td></tr>
+<tr><td>sprache</td><td>'de' | 'ko'</td><td>ja</td><td>Sprache der aufgebauten Bezeichnungen; Standard 'de'</td></tr>
+<tr><td>vorlagenZuordnung</td><td>Record&lt;Vorlagen-ID, Stufe&gt;</td><td>ja</td><td>Überschreibungen der Stufe von 1-Schritt-Vorlagen; älterer Stand = {}</td></tr></table>
 
 <h2>Person</h2>
 <table><tr><th>Feld</th><th>Typ</th><th>Pflicht</th><th>Bedeutung</th></tr>
 <tr><td>id</td><td>string</td><td>ja</td><td>eindeutig</td></tr>
 <tr><td>name</td><td>string</td><td>ja</td><td>nicht leer</td></tr>
-<tr><td>letzterDan</td><td>DanGrad | null</td><td>ja</td><td>zuletzt bestandener Grad</td></tr>
-<tr><td>dvl</td><td>DvlRecord</td><td>ja</td><td>Planung/Datensatz DVL (Platzhalter)</td></tr>
-<tr><td>pruefung</td><td>Pruefung | null</td><td>ja</td><td>geplante Prüfung</td></tr>
-<tr class="plan"><td>bonus</td><td>BonusEintrag[]</td><td>geplant</td><td>Bonusnote</td></tr></table>
+<tr><td>letzterDan</td><td>DanGrad | null</td><td>ja</td><td>zuletzt bestandener Grad (art 'kup' | 'dan' | 'poom')</td></tr>
+<tr><td>geschlecht</td><td>'m' | 'w' | null</td><td>ja</td><td>optional, nur lokal; für die Brettstärke</td></tr>
+<tr><td>geburtsdatum</td><td>string YYYY-MM-DD | null</td><td>ja</td><td>nur lokal gespeichert, nie im Repo</td></tr>
+<tr><td>laufbahnbeginn</td><td>'dan' | 'poom' | null</td><td>ja</td><td>Beginn der Schwarzgurtlaufbahn (bestimmt das Mindestalter)</td></tr>
+<tr><td>dvl</td><td>DvlRecord</td><td>ja</td><td>Danvorbereitungslehrgang</td></tr>
+<tr><td>bonus</td><td>BonusAngaben</td><td>ja</td><td>Lizenzen und Lehrgänge für Bonuspunkte</td></tr>
+<tr><td>pruefung</td><td>Pruefung | null</td><td>ja</td><td>geplante Prüfung</td></tr></table>
 
 <h2>DanGrad</h2>
 <table><tr><th>Feld</th><th>Typ</th><th>Bedeutung</th></tr>
-<tr><td>grad</td><td>number (ganz, 1–9, Platzhalter)</td><td>Dan-Grad</td></tr>
+<tr><td>art</td><td>'dan' | 'poom'</td><td>älterer Stand ohne Angabe = 'dan'</td></tr>
+<tr><td>grad</td><td>number (ganz)</td><td>Dan 1–9 (<code>rules.maxDan</code>), Poom 1–3 (<code>rules.maxPoom</code>)</td></tr>
 <tr><td>datum</td><td>string YYYY-MM-DD</td><td>Datum der Prüfung</td></tr></table>
 
 <h2>DvlRecord</h2>
@@ -41,13 +49,28 @@ Bei Modelländerung neu erzeugen. Geplante, noch nicht gebaute Teile stehen in <
 <tr><td>absolviertAm</td><td>string | null</td><td>absolvierter Termin</td></tr>
 <tr><td>notiz</td><td>string</td><td>Freitext</td></tr></table>
 
+<h2>BonusAngaben</h2>
+<table><tr><th>Feld</th><th>Typ</th><th>Bedeutung</th></tr>
+<tr><td>lizenzIds</td><td>string[]</td><td>IDs aus <code>bonusKatalog</code> (PO Zweiter Teil § 2 Nr. 8e, S. 40); unbekannte werden abgelehnt</td></tr>
+<tr><td>lehrgaenge</td><td>number (ganz ≥ 0)</td><td>Breitensportlehrgänge; es zählen höchstens 5 zu je 0,2</td></tr></table>
+
 <h2>Pruefung</h2>
 <table><tr><th>Feld</th><th>Typ</th><th>Bedeutung</th></tr>
 <tr><td>id</td><td>string</td><td>eindeutig</td></tr>
-<tr><td>zielGrad</td><td>number</td><td>angestrebter Dan</td></tr>
+<tr><td>art</td><td>'dan' | 'poom'</td><td>älterer Stand ohne Angabe = 'dan'</td></tr>
+<tr><td>zielGrad</td><td>number</td><td>angestrebter Grad</td></tr>
 <tr><td>geplantAm</td><td>string | null</td><td>Prüfungstermin</td></tr>
 <tr><td>faecher</td><td>Fach[]</td><td>beliebig viele</td></tr>
-<tr class="plan"><td>bruchtests</td><td>Bruchtest[]</td><td>geplant</td></tr></table>
+<tr><td>bruchtests</td><td>Bruchtest[]</td><td>geplante Bruchtests; älterer Stand ohne Angabe = []</td></tr>
+<tr><td>wahloptionen</td><td>number[]</td><td>gewählte Optionsnummern der PO (Anzahl je Grad geprüft)</td></tr>
+<tr><td>einSchritt</td><td>Uebung[]</td><td>1-Schritt-Kampf in fester Reihenfolge; älterer Stand = []</td></tr></table>
+
+<h2>Uebung (1-Schritt-Kampf)</h2>
+<table><tr><th>Feld</th><th>Typ</th><th>Bedeutung</th></tr>
+<tr><td>id, name</td><td>string</td><td>nicht leer</td></tr>
+<tr><td>vorlageId</td><td>string (optional)</td><td>Herkunft (Kopie, wirkt nicht zurück)</td></tr>
+<tr><td>angriff, abwehr</td><td>TechnikRef</td><td>Freitext oder aus der Liste aufgebaut</td></tr>
+<tr><td>konter</td><td>TechnikRef[] (höchstens 3)</td><td>Gegentechniken, Doppeltechnik zählt 1</td></tr></table>
 
 <h2>Fach</h2>
 <table><tr><th>Feld</th><th>Typ</th><th>Bedeutung</th></tr>
@@ -55,37 +78,66 @@ Bei Modelländerung neu erzeugen. Geplante, noch nicht gebaute Teile stehen in <
 <tr><td>name</td><td>string</td><td>nicht leer</td></tr>
 <tr><td>pruefungsfach</td><td>boolean</td><td>als Prüfungsfach gekennzeichnet; höchstens <code>rules.maxPruefungsfaecher</code> = 5</td></tr></table>
 
-<h2 class="plan">Geplant: Bruchtest und Bonus</h2>
-<table class="plan"><tr><th>Entität</th><th>Felder (Entwurf)</th></tr>
-<tr><td>BruchtestTechnik</td><td>fussVorne (links/rechts), stellungId, technikId, seite (links/rechts)</td></tr>
-<tr><td>Bruchtest</td><td>id, techniken[] (mehrere = verbundene Folge)</td></tr>
-<tr><td>Kataloge</td><td>Stellungen, Techniken — als Daten aus der PO/DTU-Fachbegriffen</td></tr>
-<tr><td>BonusEintrag</td><td>id, grund, datum, wert, quelle</td></tr></table>
+<h2>Bruchtest</h2>
+<table><tr><th>Feld</th><th>Typ</th><th>Bedeutung</th></tr>
+<tr><td>bezeichnung</td><td>string</td><td>Freitext, die angesagte Technik (PO Erster Teil § 3 Nr. 5e); nicht leer</td></tr>
+<tr><td>art</td><td>'einzel' | 'sprung'</td><td>Sprungtechnik zählt für die Sprungvorgabe</td></tr>
+<tr><td>folgeId</td><td>string (optional)</td><td>gleiche Kennung = verbundene Kombination, Reihenfolge = Listenreihenfolge</td></tr>
+<tr><td>aufbau</td><td>{fussVorne, stellungId, technikId, seite} (optional)</td><td>Bezeichnung aus der eigenen Liste statt Freitext</td></tr></table>
+
+<h2>Regeldaten (nicht persistiert, <code>rules.ts</code>, <code>bonus.ts</code>, <code>bruchtest.ts</code>)</h2>
+<table><tr><th>Name</th><th>Inhalt</th></tr>
+<tr><td>POQUELLE</td><td>Titel, Stand 2026-09-12 der verwendeten PO-Fassung</td></tr>
+<tr><td>danProgramme</td><td>je Dan 1–9: Vorbereitungsjahre, Mindestalter (Dan- bzw. Poom-Beginn), LV-Zulassung, Wahlpflicht (auswahl aus), Bruchtest-Wortlaut, Fundstelle</td></tr>
+<tr><td>bonusRegel</td><td>Schwellen (Dan 2,0 / Poom 1,0), höchstens 5 Lehrgänge à 0,2, höchstens 1 Ausgleich je Prüfung</td></tr>
+<tr><td>bonusKatalog</td><td>13 Lizenzen mit Gruppe, Rang, Wert, Poom-Flag; je Gruppe zählt nur die höchstrangige</td></tr>
+<tr><td>bruchtestAnforderung</td><td>Dan 1–3: Anzahl, Kombination, Sprungtechniken; ab Dan 4 keine Zählprüfung</td></tr>
+<tr><td>rules</td><td>maxPruefungsfaecher 5, Dan 1–9, Poom 1–3, 14 Tage Toleranz, 3 Monate Wiederholungssperre</td></tr></table>
+
+<h2 class="plan">Geplant, noch nicht gebaut</h2>
+<table class="plan"><tr><th>Teil</th><th>Stand</th></tr>
+<tr><td>Bezeichnungs-Generator (Fuß vorne, Stellung, Seite, Technik)</td><td>zurückgestellt: die PO liefert keine Kataloge; Entscheidung Tobias</td></tr>
+<tr><td>Wahloptionen je Dan im Wortlaut</td><td>offen, bisher nur Anzahl</td></tr>
+<tr><td>Kup-Grade, 1-Schritt-Kampf-Vorlagen</td><td>später (Modelländerung)</td></tr></table>
 
 <h2>Beziehungen</h2>
 <table><tr><th>Von</th><th>Feld</th><th>Nach</th><th>Kardinalität</th></tr>
 <tr><td>Bestand</td><td>personen</td><td>Person</td><td>1 : n</td></tr>
 <tr><td>Person</td><td>letzterDan</td><td>DanGrad</td><td>1 : 0..1 (eingebettet)</td></tr>
 <tr><td>Person</td><td>dvl</td><td>DvlRecord</td><td>1 : 1 (eingebettet)</td></tr>
+<tr><td>Person</td><td>bonus</td><td>BonusAngaben</td><td>1 : 1 (eingebettet)</td></tr>
 <tr><td>Person</td><td>pruefung</td><td>Pruefung</td><td>1 : 0..1 (eingebettet)</td></tr>
-<tr><td>Pruefung</td><td>faecher</td><td>Fach</td><td>1 : n (eingebettet)</td></tr></table>
-<svg width="640" height="70" role="img" aria-label="Entitäten">
-<g font-size="12" fill="none" stroke="#555">
-<rect x="5" y="20" width="90" height="30"/><rect x="150" y="20" width="90" height="30"/>
-<rect x="295" y="20" width="90" height="30"/><rect x="440" y="20" width="90" height="30"/>
-<path d="M95 35H150M240 35H295M385 35H440" marker-end="url(#a)"/></g>
-<g font-size="12" fill="#222"><text x="22" y="40">Bestand</text><text x="172" y="40">Person</text>
-<text x="315" y="40">Pruefung</text><text x="475" y="40">Fach</text></g></svg>
+<tr><td>Pruefung</td><td>faecher</td><td>Fach</td><td>1 : n (eingebettet)</td></tr>
+<tr><td>Pruefung</td><td>bruchtests</td><td>Bruchtest</td><td>1 : n (eingebettet)</td></tr></table>
 
-<h2>Methoden (<code>src/logic/actions.ts</code>)</h2>
+<h2>Aktionen (<code>src/logic/actions.ts</code>, alle liefern <code>Result&lt;Bestand&gt;</code>)</h2>
 <table><tr><th>Signatur</th><th>Zweck</th></tr>
-<tr><td>personAnlegen(b, id, name): Result&lt;Bestand&gt;</td><td>neue Person; Name nicht leer, ID eindeutig</td></tr>
-<tr><td>letztenDanSetzen(b, personId, grad, datum): Result&lt;Bestand&gt;</td><td>Grad im Bereich, Datum gültig</td></tr>
-<tr><td>pruefungPlanen(b, personId, pruefungId, zielGrad, geplantAm): Result&lt;Bestand&gt;</td><td>legt an oder ersetzt, behält Fächer</td></tr>
-<tr><td>fachAnlegen(b, personId, fachId, name): Result&lt;Bestand&gt;</td><td>Fach hinzufügen (Prüfung nötig)</td></tr>
-<tr><td>pruefungsfachSetzen(b, personId, fachId, wert): Result&lt;Bestand&gt;</td><td>kennzeichnen/entfernen; höchstens 5</td></tr></table>
+<tr><td>personAnlegen(b, id, name)</td><td>neue Person; Name nicht leer, ID eindeutig</td></tr>
+<tr><td>letztenDanSetzen(b, personId, grad, datum, art = 'dan')</td><td>Grad im Bereich der Art, Datum gültig</td></tr>
+<tr><td>geburtsdatumSetzen(b, personId, datum | null)</td><td>Datum gültig oder löschen</td></tr>
+<tr><td>laufbahnbeginnSetzen(b, personId, art | null)</td><td>'dan', 'poom' oder unbekannt</td></tr>
+<tr><td>dvlSetzen(b, personId, teil)</td><td>nur übergebene Felder; Daten null oder gültig</td></tr>
+<tr><td>bonusSetzen(b, personId, angaben)</td><td>Lizenzen aus Katalog (ohne Doppelte), Lehrgänge ganze Zahl ≥ 0</td></tr>
+<tr><td>pruefungPlanen(b, personId, pruefungId, zielGrad, geplantAm, art = 'dan')</td><td>legt an oder ersetzt, behält Fächer und Bruchtests</td></tr>
+<tr><td>fachAnlegen(b, personId, fachId, name)</td><td>Fach hinzufügen (Prüfung nötig)</td></tr>
+<tr><td>pruefungsfachSetzen(b, personId, fachId, wert)</td><td>kennzeichnen/entfernen; höchstens 5</td></tr>
+<tr><td>bruchtestHinzufuegen(b, personId, test)</td><td>Bezeichnung getrimmt und nicht leer (Prüfung nötig)</td></tr>
+<tr><td>bruchtestEntfernen(b, personId, index)</td><td>Index muss existieren</td></tr></table>
+
+<h2>Reine Auswertungen</h2>
+<table><tr><th>Funktion</th><th>Zweck</th></tr>
+<tr><td>fruehesterTermin(letzterDanDatum, zielGrad)</td><td>letzter Dan + Vorbereitungszeit − 14 Tage</td></tr>
+<tr><td>alterPruefen(person, art, zielGrad, pruefungstag)</td><td>Mindestalter je Laufbahnbeginn bzw. Poom unter 15; meldet fehlende Angaben</td></tr>
+<tr><td>pruefeBruchtests(grad, tests, alter?)</td><td>Mengenvorgaben Dan 1–3; unbekannter Grad ist ein Fehler; unter 15 keine Bruchtests, über 40 ein Sprung weniger (Nr. 5a)</td></tr>
+<tr><td>bonusAuswertung(angaben, grad, art)</td><td>Summe, Schwelle, erreicht, anzurechnende Lizenzen</td></tr></table>
+
+<h2>Speicherung und Sicherung</h2>
+<table><tr><th>Funktion</th><th>Zweck</th></tr>
+<tr><td>bestandLesen(json) / bestandSchreiben(b)</td><td>strenges Lesen; ergänzt Felder älterer Stände, lehnt Beschädigtes ab</td></tr>
+<tr><td>bestandLaden(speicher) / bestandSpeichern(speicher, b)</td><td>über local-vault (<code>readSlot</code>/<code>writeSlot</code>); ohne Daten ein leerer Bestand</td></tr>
+<tr><td>sicherungErstellen(b, datum) / sicherungLesen(json)</td><td>Datei mit <code>app</code>, <code>sicherungVersion</code> 1, <code>erstelltAm</code>, <code>bestand</code>; Dateiname nur mit Datum</td></tr></table>
 
 <h2>Werkseinstellungen</h2>
-<p>Keine. Der Bestand startet leer (<code>leererBestand()</code>). Die Regelwerte in <code>rules.ts</code> sind fest einkompiliert, nicht vom Nutzer änderbar.</p>
+<p>Keine. Der Bestand startet leer (<code>leererBestand()</code>). Die Regelwerte sind fest einkompiliert, nicht vom Nutzer änderbar.</p>
 </body>
 </html>

@@ -2,12 +2,19 @@
 
 ## MT-01: App startet
 
-**Vorbedingungen:** `dist/index.html` wurde gebaut.
+**Vorbedingungen:** `dist/index.html` wurde gebaut (`npm run build`).
 
 **Schritte:**
 
-1. Datei `dist/index.html` per Doppelklick öffnen.
-2. Die Seite ansehen.
+1. Datei `dist/index.html` per Doppelklick im Browser öffnen.
+2. Falls ein Dialog zur Passwort-Sperre erscheint: bei der ersten Nutzung ohne Sperre geht die App direkt auf.
+3. Die Seite ansehen.
 
-**Erwartet:** Der Text „Dan-Prüfung — Oberfläche folgt (Cloud-Session).“ erscheint. Das ist bewusst nur
-ein Platzhalter; eine leere weiße Seite wäre ein Fehler.
+**Erwartet:** Oben steht „Dan-Prüfung“, darunter ein Rad mit den Bereichen Personen, Person, Prüfung und Sicherung.
+Eine leere weiße Seite oder eine Fehlermeldung wäre ein Fehler.
+
+## MT-02: Keine Netzwerkzugriffe
+
+**Schritte:** Entwicklerwerkzeuge öffnen (F12), Reiter „Netzwerk“, Seite neu laden, eine Person anlegen.
+
+**Erwartet:** Außer dem Laden der Datei selbst keine Anfragen; im Reiter „Konsole“ keine Fehler.

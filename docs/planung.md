@@ -7,7 +7,7 @@
 - Öffentliches Projekt, eine Offline-HTML-Datei (React/Vite singlefile), `rad-navi` + `local-vault`.
 - Speicherung rein lokal, **kein Datenaustausch** (kein `device-sync`, kein Relay).
 - Mehrere Personen anlegbar. Je Person: letzter Dan-Grad mit Datum, Planung bzw. Datensatz für einen
-  **DVL** (Bedeutung/Felder aus der Prüfungsordnung klären — bisher nur Platzhalter `DvlRecord`),
+  **DVL** (DVL = Danvorbereitungslehrgang; `DvlRecord` mit Planung/Absolvierung/Notiz),
   eine geplante Prüfung.
 - Je Prüfung beliebig viele Fächer; davon zu jeder Zeit höchstens 5 als Prüfungsfächer gekennzeichnet
   (**erledigt** in `src/logic/actions.ts`, getestet).
@@ -30,6 +30,8 @@ Nichts davon ist bisher übernommen; die Regeln in `rules.ts` (Dan 1–9) sind P
 - Jede Zahl und jede Regel trägt im Datensatz ihre Fundstelle (`quelle`), damit sie prüfbar ist.
 
 ## Bruchtestplanung (neu)
+
+**Stand 2026-12-06 (Widerlegungsrunde):** Die PO enthält keine Kataloge von Stellungen/Techniken und keine Bezeichnungssyntax; erfinden ist verboten. Umgesetzt ist daher nur der prüfbare Kern: `src/logic/bruchtest.ts` (Mengenvorgaben Dan 1–3 mit Fundstelle, `pruefeBruchtests`; Bezeichnung = Freitext-Ansage). Der Bezeichnungs-Generator (Fuß vorne + Stellung + Seite + Technik) ist **zurückgestellt — Entscheidung Tobias**, ob er mit selbst gepflegter Nutzerliste gewünscht ist.
 
 Die App plant die Bruchtests einer Prüfung und **baut die Technik-Bezeichnungen selbst auf** — nicht als
 Freitext. Eingabe je Technik:
@@ -89,7 +91,11 @@ Die App liefert fertige 1-Schritt-Szenarien als Vorlagen mit; daraus entsteht da
   ins Repo legen; höchstens eigene Zusammenfassung mit Fundstelle. Die Fragen an die PO: Anzahl Szenarien je Dan,
   Pflicht/Wahl, Vorgaben zu Auslage/Seite, Fassung die gilt, Bonus (§ 2 Punkt 8), Bedeutung „DVL“.
 
-## Bonusnote (neu)
+## Bonuspunkte (vormals „Bonusnote“)
+
+**Stand 2026-12-06:** Die PO kennt keine Note, sondern Bonuspunkte (Zweiter Teil § 2 Nr. 8, S. 39–40), die in einer Prüfung eine einzelne Nein-Bewertung ausgleichen können; es gibt keinen Verfall. Umgesetzt: `src/logic/bonus.ts` (`bonusKatalog` nach Nr. 8e, `bonusAuswertung` mit Höchstrang-Regel je Gruppe, höchstens 5 Lehrgänge). `gesamtnote`/Verfall/Obergrenze-Hinweise entfallen. Offen: Poom-Schwelle (Poom nicht im Modell), `BonusEintrag` am Personen-/Prüfungsmodell.
+
+### Ursprünglicher Auftrag (überholt)
 
 Die App muss die Bonusnote **führen, überwachen und in die Wertung einrechnen** können.
 
@@ -110,9 +116,39 @@ führt nur `scripts/veroeffentlichen.ts` aus, ohne Abhängigkeiten; lädt nur Ge
 **Offen (privates bunny-Konto, Passwort nur im eigenen Terminal):** zwei Storage-Zonen + Pull-Zonen anlegen und
 je Umgebung `BUNNY_ZONE`, `BUNNY_ADRESSE` (Variablen) und `BUNNY_STORAGE_PASSWORT` (Secret) setzen.
 
+## Entscheidungen Tobias (2026-12-06, in der Session)
+
+- Geburtsdatum und Laufbahnbeginn (Dan/Poom) ins Modell, nur lokal im Vault — **umgesetzt** (`geburtsdatumSetzen`, `laufbahnbeginnSetzen`, `alterPruefen`).
+- Poom-Grade 1–3 ins Modell — **umgesetzt** (`art` an Grad und Prüfung, Poom-Bonusschwelle 1,0).
+- Rückmelde-Adresse für `mailto:` wird beim Bauen als Variable gesetzt, steht nicht im Repo — **umgesetzt im Workflow**; Tobias muss die Repository-Variable `RUECKMELDE_ADRESSE` anlegen.
+- Weiterarbeit gemeinsam mit Tobias: nächste Schritte Speicherung (`local-vault`), Oberfläche (`rad-navi`), Sicherungsdatei.
+
+## Entscheidungen Tobias (2026-12-06, Dialog „Offene Fragen“)
+
+1. **Bezeichnungs-Generator: ja, mit eigener Liste.** Stellungen und Techniken pflegt der Nutzer selbst in der App (kein erfundener Standard); die App baut daraus die Bezeichnung (Fuß vorne + Stellung + Seite + Technik, Folgen verkettet). Dieselbe Liste dient dem 1-Schritt-Kampf.
+2. **Brettstärke: ja, mit optionalem Geschlechtsfeld** (Person, lokal im Vault). Anzeige der Soll-Stärke nach PO Erster Teil § 3 Nr. 5b (S. 32).
+3. **Wahloptionen: ja.** Die Optionen je Dan stehen im Wortlaut als Daten; Fächer werden daraus gewählt (Freitext-Fächer bleiben möglich); die App prüft die Anzahl (2 aus 11 bzw. 3 aus 12).
+4. **Kup-Grade und 1-Schritt-Kampf: jetzt vorziehen.** Gemeinsame Gradfolge 10. Kup … 9. Dan; Vorlagen ab 2. Dan (siehe oben).
+5. **Lizenz-Rang (Bonus): nach Wert.** Je Gruppe zählt die Lizenz mit dem höchsten Wert (umgesetzt, `bonus.ts`).
+6. **PO-Fassung vom 12.09.2026: unbestätigt.** Der Hinweis „Fassung vor Einsatz gegenprüfen“ bleibt in Doku und App sichtbar.
+7. **`mailto:`-Adresse: GitHub-Variable** `RUECKMELDE_ADRESSE` je Umgebung `live`/`test` (wie `BUNNY_ZONE`); der Build baut sie in die HTML ein, im Repo steht nichts. Die Adresse ist für jeden lesbar, der die Seite öffnet.
+8. **1-Schritt-Übung modellieren als** Angriff (Technik, Seite links/rechts) + Antwort (Abwehr oder Ausweichen, bis zu 3 Gegentechniken, Doppeltechnik zählt 1). Geprüft werden: mindestens 8 verschiedene Übungen (PO-Programme Dan 1–5, „mind. 8 versch. Übungen“), höchstens 3 Gegentechniken je Übung (PO Erster Teil § 3 C, S. 25). „Ausgewogenes Verhältnis Hand/Fuß“ ist nicht zählbar und nur ein Hinweis.
+
+**Umsetzungsreihenfolge (Vorschlag):** (a) Gradfolge Kup/Dan im Modell; (b) Liste für Stellungen/Techniken + Bezeichnungs-Generator, Bruchtests nutzen sie optional; (c) Wahloptionen als Daten und Fächerwahl; (d) Geschlecht + Brettstärke; (e) 1-Schritt-Kampf mit Vorlagen und Überschreibung; (f) mailto-Rückmeldung mit Build-Variable.
+
+## Umsetzung „Setze alle um“ (2026-12-06) und getroffene Annahmen
+
+(a)–(f) sind umgesetzt. Annahmen, weil Tobias sie nicht vorgegeben hat:
+
+- Poom n steht in der Gradfolge auf Rang von Dan n; Wahloptionen für Poom nutzen das Programm Dan 1–3.
+- Koreanische Wörter im Generator („oen“/„oreun“ für links/rechts) sind eine Annahme und per Liste korrigierbar.
+- Eine Liste (Stellungen/Techniken) gilt für den ganzen Bestand; Bruchtests gleicher Technik gelten als Duplikat.
+- 1-Schritt-Vorlagen: 3 Szenarien (`es-001`–`es-003`) aus der Landesdanprüfung 05.12.2026 (Angabe Tobias), alle mit Faustangriff, sinngemäß übernommen, Techniknamen vereinheitlicht, Stufe 2. Dan (von Tobias bestätigt); sonst nichts erfunden. Mechanik (Vorschläge passend/höher/niedriger, Überschreibung, Rückmeldung) ist getestet.
+- Die Adresse kommt als **Repository-Variable** `RUECKMELDE_ADRESSE` (nicht Umgebungs-Variable), weil der Paket-Job ohne Umgebung baut; sie wird als `VITE_RUECKMELDE_ADRESSE` eingebaut. Ohne Variable oder ohne geänderte Zuordnung erscheint kein Link.
+
 ## Reihenfolge für die Cloud
 
-1. PO-Fassung klären, Regeldaten + Fundstellen erfassen (`rules.ts` → Datentabellen).
+1. **Erledigt 2026-12-06 (Teil):** PO-Fassung = „PO 2024“, Änderung Beschluss MV 12.09.2026 (dtu.de, `10.1_PO_Stand_12.09.2026.pdf`, 52 S.). Dan 1–9: Vorbereitungszeit, Mindestalter, Wahlpflicht-Anzahl, Bruchtest-Vorgabe, Bonusregel (Zweiter Teil § 2 Nr. 8, S. 39–40) in `rules.ts` mit Seitenangabe. **Offen:** Wahloptionen je Grad im Wortlaut, Bruchtest-Katalog (Erster Teil § 3 Nr. 5, S. ~30 ff.), Geburtsdatum für Mindestalter.
 2. Datenmodell erweitern: DVL, Bonus, Bruchtest/Kataloge; Tests zuerst; `docs/data-model.html` nachziehen.
 3. Speicherung mit `local-vault`, Navigation mit `rad-navi`, Oberfläche Personen → Prüfung → Fächer/Bruchtests/Bonus.
 4. Sicherungsdatei (Export/Import) lokal.
