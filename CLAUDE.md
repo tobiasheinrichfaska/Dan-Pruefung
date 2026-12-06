@@ -19,6 +19,8 @@ davon höchstens 5 als Prüfungsfächer), Bruchtestplanung mit aufgebauten Techn
 ## Branchregel
 
 Eigener Branch → `test` → `main` (siehe Workspace-CLAUDE.md). Nur Tobias bzw. nach Rückfrage `test` → `main`.
+`main` ist geschützt: nur per Pull Request, Pflicht-Check „Tests“, auch für Administratoren; kein Force-Push.
+Ein Push auf `test` veröffentlicht in die Test-Zone, ein Merge nach `main` in die Live-Zone.
 
 ## Project Directory
 
@@ -56,7 +58,7 @@ Eigener Branch → `test` → `main` (siehe Workspace-CLAUDE.md). Nur Tobias bzw
 - DVL-Felder sind ein Platzhalter (Bedeutung aus PO klären).
 - Bruchtestplanung und Bonusnote nur geplant, noch nicht im Modell.
 - Keine Oberfläche, keine Speicherung, keine Sicherungsdatei.
-- Veröffentlichung: Ablauf steht (kein Freigabe-Projekt, sondern GitHub-Actions-Umgebungen `live`/`test`), läuft aber erst, wenn je Umgebung die Variablen `BUNNY_ZONE`, `BUNNY_ADRESSE` und das Secret `BUNNY_STORAGE_PASSWORT` gesetzt sind (Zonen im privaten bunny-Konto; Passwort nur im eigenen Terminal setzen). Bis dahin endet der Job „Veröffentlichen“ rot.
+- Veröffentlichung läuft (2026-12-06, per Handstart geprüft): GitHub-Actions-Umgebungen `live` (nur Zweig `main`) und `test` (nur Zweig `test`) mit den Variablen `BUNNY_ZONE`, `BUNNY_ADRESSE` und dem Secret `BUNNY_STORAGE_PASSWORT` (Zonen im privaten bunny-Konto; Passwort nur im eigenen Terminal setzen, nie in Repo oder Chat). Dass ein normaler Push den Lauf von selbst startet, ist noch nicht beobachtet (die ersten Pushes lösten keinen Lauf aus). Veröffentlicht wird nur `index.html`; auf der Seite steht noch der Platzhalter.
 - `npm install` meldet zwei `prepare`-Skripte (local-vault, rad-navi, eigene Repos) ohne `allowScripts`-Freigabe.
 
 _Last updated: 2026-12-06_
