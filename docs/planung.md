@@ -50,6 +50,20 @@ Skizze des Modells (Entwurf, in `docs/data-model.html` als „geplant“ geführ
 - `bezeichnung(t: BruchtestTechnik, katalog): string` und `bezeichnung(folge)`.
 - Prüfen: Seite/Fuß-Kombinationen, die laut PO unzulässig sind (falls die PO welche nennt), als Regeldaten.
 
+## 1-Schritt-Kampf (neu, Auftrag Tobias 2026-12-06)
+
+Beim 1-Schritt-Kampf können Techniken **eingepflegt** werden, damit daraus ein **festes Programm** entsteht.
+
+- Die Techniken kommen aus demselben Katalog (und mit demselben Bezeichnungsaufbau: Fuß vorne, Stellung,
+  Technik, Seite) wie bei der Bruchtestplanung — einmal erfassen, in beiden Prüfungsteilen nutzen.
+- Ein Programm ist eine geordnete, benannte Liste von Einträgen (Angriff und Antwort); es wird einer
+  `Pruefung` zugeordnet und bleibt als festes Programm erhalten (keine Zufallsauswahl bei der Anzeige).
+- Offen aus der PO zu klären: wie viele Schritte/Einträge je Dan-Grad verlangt sind, ob Angreifer- und
+  Verteidigerseite getrennt geführt werden und ob ein Programm Pflichtanteile hat. Bis dahin keine Zahlen
+  erfinden; Grenzen als Regeldaten mit Fundstelle.
+- Modellentwurf: `EinSchrittKampf { id, name, eintraege: { angriff: TechnikRef, antwort: TechnikRef[] }[] }`,
+  Funktionen zum Anlegen, Einfügen, Umsortieren, Entfernen; Tests zuerst.
+
 ## Bonusnote (neu)
 
 Die App muss die Bonusnote **führen, überwachen und in die Wertung einrechnen** können.
