@@ -120,7 +120,7 @@ je Umgebung `BUNNY_ZONE`, `BUNNY_ADRESSE` (Variablen) und `BUNNY_STORAGE_PASSWOR
 
 - Geburtsdatum und Laufbahnbeginn (Dan/Poom) ins Modell, nur lokal im Vault — **umgesetzt** (`geburtsdatumSetzen`, `laufbahnbeginnSetzen`, `alterPruefen`).
 - Poom-Grade 1–3 ins Modell — **umgesetzt** (`art` an Grad und Prüfung, Poom-Bonusschwelle 1,0).
-- Rückmelde-Adresse für `mailto:` wird beim Bauen als Variable gesetzt, steht nicht im Repo — **offen** (Build-Variable anlegen).
+- Rückmelde-Adresse für `mailto:` wird beim Bauen als Variable gesetzt, steht nicht im Repo — **umgesetzt im Workflow**; Tobias muss die Repository-Variable `RUECKMELDE_ADRESSE` anlegen.
 - Weiterarbeit gemeinsam mit Tobias: nächste Schritte Speicherung (`local-vault`), Oberfläche (`rad-navi`), Sicherungsdatei.
 
 ## Entscheidungen Tobias (2026-12-06, Dialog „Offene Fragen“)
@@ -135,6 +135,16 @@ je Umgebung `BUNNY_ZONE`, `BUNNY_ADRESSE` (Variablen) und `BUNNY_STORAGE_PASSWOR
 8. **1-Schritt-Übung modellieren als** Angriff (Technik, Seite links/rechts) + Antwort (Abwehr oder Ausweichen, bis zu 3 Gegentechniken, Doppeltechnik zählt 1). Geprüft werden: mindestens 8 verschiedene Übungen (PO-Programme Dan 1–5, „mind. 8 versch. Übungen“), höchstens 3 Gegentechniken je Übung (PO Erster Teil § 3 C, S. 25). „Ausgewogenes Verhältnis Hand/Fuß“ ist nicht zählbar und nur ein Hinweis.
 
 **Umsetzungsreihenfolge (Vorschlag):** (a) Gradfolge Kup/Dan im Modell; (b) Liste für Stellungen/Techniken + Bezeichnungs-Generator, Bruchtests nutzen sie optional; (c) Wahloptionen als Daten und Fächerwahl; (d) Geschlecht + Brettstärke; (e) 1-Schritt-Kampf mit Vorlagen und Überschreibung; (f) mailto-Rückmeldung mit Build-Variable.
+
+## Umsetzung „Setze alle um“ (2026-12-06) und getroffene Annahmen
+
+(a)–(f) sind umgesetzt. Annahmen, weil Tobias sie nicht vorgegeben hat:
+
+- Poom n steht in der Gradfolge auf Rang von Dan n; Wahloptionen für Poom nutzen das Programm Dan 1–3.
+- Koreanische Wörter im Generator („oen“/„oreun“ für links/rechts) sind eine Annahme und per Liste korrigierbar.
+- Eine Liste (Stellungen/Techniken) gilt für den ganzen Bestand; Bruchtests gleicher Technik gelten als Duplikat.
+- 1-Schritt-Vorlagen sind leer ausgeliefert (keine bestätigte Quelle, keine erfundenen Szenarien); Mechanik (Vorschläge passend/höher/niedriger, Überschreibung, Rückmeldung) ist getestet.
+- Die Adresse kommt als **Repository-Variable** `RUECKMELDE_ADRESSE` (nicht Umgebungs-Variable), weil der Paket-Job ohne Umgebung baut; sie wird als `VITE_RUECKMELDE_ADRESSE` eingebaut. Ohne Variable oder ohne geänderte Zuordnung erscheint kein Link.
 
 ## Reihenfolge für die Cloud
 
