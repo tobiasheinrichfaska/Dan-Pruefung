@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Datenmodell — Dan-Prüfung</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#222}
+table{border-collapse:collapse;margin:.5rem 0 1.5rem;width:100%}
+th,td{border:1px solid #bbb;padding:.3rem .5rem;text-align:left;vertical-align:top}
+th{background:#eee}code{background:#f3f3f3;padding:0 .2rem}.plan{color:#a05a00}
+</style>
+</head>
+<body>
+<h1>Datenmodell — Dan-Prüfung</h1>
+<p>Erzeugt aus <code>src/logic/model.ts</code>, <code>rules.ts</code>, <code>actions.ts</code> (Stand 2026-12-06).
+Bei Modelländerung neu erzeugen. Geplante, noch nicht gebaute Teile stehen in <span class="plan">Orange</span>
+(Details: <code>docs/planung.md</code>).</p>
+
+<h2>Wurzel (persistiert)</h2>
+<table><tr><th>Feld</th><th>Typ</th><th>Pflicht</th><th>Bedeutung</th></tr>
+<tr><td>version</td><td>1</td><td>ja</td><td>Formatversion</td></tr>
+<tr><td>personen</td><td>Person[]</td><td>ja</td><td>alle angelegten Personen</td></tr></table>
+
+<h2>Person</h2>
+<table><tr><th>Feld</th><th>Typ</th><th>Pflicht</th><th>Bedeutung</th></tr>
+<tr><td>id</td><td>string</td><td>ja</td><td>eindeutig</td></tr>
+<tr><td>name</td><td>string</td><td>ja</td><td>nicht leer</td></tr>
+<tr><td>letzterDan</td><td>DanGrad | null</td><td>ja</td><td>zuletzt bestandener Grad</td></tr>
+<tr><td>dvl</td><td>DvlRecord</td><td>ja</td><td>Planung/Datensatz DVL (Platzhalter)</td></tr>
+<tr><td>pruefung</td><td>Pruefung | null</td><td>ja</td><td>geplante Prüfung</td></tr>
+<tr class="plan"><td>bonus</td><td>BonusEintrag[]</td><td>geplant</td><td>Bonusnote</td></tr></table>
+
+<h2>DanGrad</h2>
+<table><tr><th>Feld</th><th>Typ</th><th>Bedeutung</th></tr>
+<tr><td>grad</td><td>number (ganz, 1–9, Platzhalter)</td><td>Dan-Grad</td></tr>
+<tr><td>datum</td><td>string YYYY-MM-DD</td><td>Datum der Prüfung</td></tr></table>
+
+<h2>DvlRecord</h2>
+<table><tr><th>Feld</th><th>Typ</th><th>Bedeutung</th></tr>
+<tr><td>geplantAm</td><td>string | null</td><td>geplanter Termin</td></tr>
+<tr><td>absolviertAm</td><td>string | null</td><td>absolvierter Termin</td></tr>
+<tr><td>notiz</td><td>string</td><td>Freitext</td></tr></table>
+
+<h2>Pruefung</h2>
+<table><tr><th>Feld</th><th>Typ</th><th>Bedeutung</th></tr>
+<tr><td>id</td><td>string</td><td>eindeutig</td></tr>
+<tr><td>zielGrad</td><td>number</td><td>angestrebter Dan</td></tr>
+<tr><td>geplantAm</td><td>string | null</td><td>Prüfungstermin</td></tr>
+<tr><td>faecher</td><td>Fach[]</td><td>beliebig viele</td></tr>
+<tr class="plan"><td>bruchtests</td><td>Bruchtest[]</td><td>geplant</td></tr></table>
+
+<h2>Fach</h2>
+<table><tr><th>Feld</th><th>Typ</th><th>Bedeutung</th></tr>
+<tr><td>id</td><td>string</td><td>eindeutig innerhalb der Prüfung</td></tr>
+<tr><td>name</td><td>string</td><td>nicht leer</td></tr>
+<tr><td>pruefungsfach</td><td>boolean</td><td>als Prüfungsfach gekennzeichnet; höchstens <code>rules.maxPruefungsfaecher</code> = 5</td></tr></table>
+
+<h2 class="plan">Geplant: Bruchtest und Bonus</h2>
+<table class="plan"><tr><th>Entität</th><th>Felder (Entwurf)</th></tr>
+<tr><td>BruchtestTechnik</td><td>fussVorne (links/rechts), stellungId, technikId, seite (links/rechts)</td></tr>
+<tr><td>Bruchtest</td><td>id, techniken[] (mehrere = verbundene Folge)</td></tr>
+<tr><td>Kataloge</td><td>Stellungen, Techniken — als Daten aus der PO/DTU-Fachbegriffen</td></tr>
+<tr><td>BonusEintrag</td><td>id, grund, datum, wert, quelle</td></tr></table>
+
+<h2>Beziehungen</h2>
+<table><tr><th>Von</th><th>Feld</th><th>Nach</th><th>Kardinalität</th></tr>
+<tr><td>Bestand</td><td>personen</td><td>Person</td><td>1 : n</td></tr>
+<tr><td>Person</td><td>letzterDan</td><td>DanGrad</td><td>1 : 0..1 (eingebettet)</td></tr>
+<tr><td>Person</td><td>dvl</td><td>DvlRecord</td><td>1 : 1 (eingebettet)</td></tr>
+<tr><td>Person</td><td>pruefung</td><td>Pruefung</td><td>1 : 0..1 (eingebettet)</td></tr>
+<tr><td>Pruefung</td><td>faecher</td><td>Fach</td><td>1 : n (eingebettet)</td></tr></table>
+<svg width="640" height="70" role="img" aria-label="Entitäten">
+<g font-size="12" fill="none" stroke="#555">
+<rect x="5" y="20" width="90" height="30"/><rect x="150" y="20" width="90" height="30"/>
+<rect x="295" y="20" width="90" height="30"/><rect x="440" y="20" width="90" height="30"/>
+<path d="M95 35H150M240 35H295M385 35H440" marker-end="url(#a)"/></g>
+<g font-size="12" fill="#222"><text x="22" y="40">Bestand</text><text x="172" y="40">Person</text>
+<text x="315" y="40">Pruefung</text><text x="475" y="40">Fach</text></g></svg>
+
+<h2>Methoden (<code>src/logic/actions.ts</code>)</h2>
+<table><tr><th>Signatur</th><th>Zweck</th></tr>
+<tr><td>personAnlegen(b, id, name): Result&lt;Bestand&gt;</td><td>neue Person; Name nicht leer, ID eindeutig</td></tr>
+<tr><td>letztenDanSetzen(b, personId, grad, datum): Result&lt;Bestand&gt;</td><td>Grad im Bereich, Datum gültig</td></tr>
+<tr><td>pruefungPlanen(b, personId, pruefungId, zielGrad, geplantAm): Result&lt;Bestand&gt;</td><td>legt an oder ersetzt, behält Fächer</td></tr>
+<tr><td>fachAnlegen(b, personId, fachId, name): Result&lt;Bestand&gt;</td><td>Fach hinzufügen (Prüfung nötig)</td></tr>
+<tr><td>pruefungsfachSetzen(b, personId, fachId, wert): Result&lt;Bestand&gt;</td><td>kennzeichnen/entfernen; höchstens 5</td></tr></table>
+
+<h2>Werkseinstellungen</h2>
+<p>Keine. Der Bestand startet leer (<code>leererBestand()</code>). Die Regelwerte in <code>rules.ts</code> sind fest einkompiliert, nicht vom Nutzer änderbar.</p>
+</body>
+</html>

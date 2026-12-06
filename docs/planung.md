@@ -1,0 +1,79 @@
+# Planung Dan-Prüfung (Stand 2026-12-06)
+
+Übergabe an die Cloud-Sessions. Alles hier ist Auftrag, soweit nicht als „erledigt“ markiert.
+
+## Vorgaben von Tobias
+
+- Öffentliches Projekt, eine Offline-HTML-Datei (React/Vite singlefile), `rad-navi` + `local-vault`.
+- Speicherung rein lokal, **kein Datenaustausch** (kein `device-sync`, kein Relay).
+- Mehrere Personen anlegbar. Je Person: letzter Dan-Grad mit Datum, Planung bzw. Datensatz für einen
+  **DVL** (Bedeutung/Felder aus der Prüfungsordnung klären — bisher nur Platzhalter `DvlRecord`),
+  eine geplante Prüfung.
+- Je Prüfung beliebig viele Fächer; davon zu jeder Zeit höchstens 5 als Prüfungsfächer gekennzeichnet
+  (**erledigt** in `src/logic/actions.ts`, getestet).
+- **Aktuelle Prüfungsordnung der DTU umsetzen** — datengetrieben (`src/logic/rules.ts` bzw. Datentabellen).
+- **Bonusnote** überwachen und verarbeiten (siehe unten).
+- **Bruchtestplanung** mit korrekt aufgebauten Technik-Bezeichnungen (siehe unten).
+- Automatische Veröffentlichung: GitHub → privater bunny-Server (siehe unten).
+
+## Prüfungsordnung der DTU — Quellenlage
+
+Nichts davon ist bisher übernommen; die Regeln in `rules.ts` (Dan 1–9) sind Platzhalter.
+
+- Stand der PO ist im Fluss: PO 2024 (beschlossen 02.03.2024), vorläufig geänderte Fassungen vom
+  28.07.2025 / 10.11.2025 und ein Entwurf „Stand 06.02.26“. **Zuerst klären, welche Fassung gilt**
+  (dtu.de → Ordnungen) und die Fassung samt Datum im Projekt festhalten.
+- Bonusregelungen stehen laut HTU-Merkblättern in der PO § 2 Punkt 8 — Wortlaut noch nicht gelesen.
+- Prüfungsprogramm je Grad (Basisprogramm, Wahlpflicht, Pflichtformen) ist je Dan-Stufe als Daten zu erfassen.
+- Die DTU-PDFs sind nicht Teil des Repos (Urheberrecht prüfen); abgelegt wird höchstens eine
+  eigene Zusammenfassung mit Fundstelle (§/Seite).
+- Jede Zahl und jede Regel trägt im Datensatz ihre Fundstelle (`quelle`), damit sie prüfbar ist.
+
+## Bruchtestplanung (neu)
+
+Die App plant die Bruchtests einer Prüfung und **baut die Technik-Bezeichnungen selbst auf** — nicht als
+Freitext. Eingabe je Technik:
+
+1. welcher **Fuß vorne** steht (links/rechts),
+2. in welcher **Stellung** (Auswahl aus einem Katalog, z. B. Vorwärts-/Reiterstellung — Katalog aus der PO
+   bzw. den Fachbegriffen der DTU übernehmen, nicht erfinden),
+3. welche **Technik** (Katalog: Hand-/Fuß-/Sprungtechniken) mit welcher **Seite** (links/rechts) ausgeführt wird,
+4. welche Techniken **miteinander verbunden** sind (Kombination/Folge in festgelegter Reihenfolge).
+
+Aus diesen Angaben erzeugt eine reine Funktion die Bezeichnung (Fuß vorne + Stellung + Seite + Technik,
+Folgen verkettet). Sprache und Schreibweise (deutsch/koreanisch) als Daten, damit sie umschaltbar ist.
+Skizze des Modells (Entwurf, in `docs/data-model.html` als „geplant“ geführt):
+
+- `StellungKatalog { id, name }`, `TechnikKatalog { id, name, art: hand|fuss|sprung, … }` — Daten.
+- `BruchtestTechnik { fussVorne, stellungId, technikId, seite }`.
+- `Bruchtest { id, techniken: BruchtestTechnik[] }` (mehr als eine = verbundene Folge), hängt an der `Pruefung`.
+- `bezeichnung(t: BruchtestTechnik, katalog): string` und `bezeichnung(folge)`.
+- Prüfen: Seite/Fuß-Kombinationen, die laut PO unzulässig sind (falls die PO welche nennt), als Regeldaten.
+
+## Bonusnote (neu)
+
+Die App muss die Bonusnote **führen, überwachen und in die Wertung einrechnen** können.
+
+- Zuerst die Regel aus der PO (§ 2 Punkt 8 laut HTU-Merkblättern) lesen: wofür es Bonus gibt, wie hoch,
+  Obergrenzen, Verfall, Auswirkung auf Bestehen/Gesamtnote.
+- Datenmodell: `BonusEintrag { id, grund (Katalog), datum, wert, quelle? }` je Person bzw. Prüfung; Berechnung
+  `bonusSumme`/`gesamtnote` als reine Funktionen mit den Grenzen aus den Regeldaten.
+- „Überwachen“: Hinweis, wenn ein Bonus verfällt, die Obergrenze erreicht ist oder für die geplante Prüfung
+  noch Nachweise fehlen (Fristen aus der PO). Die genaue Logik hängt vom Wortlaut ab — erst lesen, dann bauen.
+
+## Veröffentlichung (vorbereiten)
+
+Muster wie die anderen öffentlichen Apps: GitHub-Check „Tests“ (`.github/workflows/tests.yml`, vorhanden),
+Branchregel eigener Branch → `test` → `main`. Auslieferung an den privaten bunny-Server über das Repo
+`private/Freigabe` (`apps.json`, Job `bauen` ohne Secret, Job `hochladen` ohne App-Code). **Offen, nur am PC:**
+Eintrag in `Freigabe/apps.json`, Speicherzone/Pull-Zone und Schlüssel im privaten bunny-Konto — Tobias entscheidet,
+ob Veröffentlichung nur auf Handstart oder automatisch bei grünem `main` laufen soll (bisher ist bei Freigabe
+der manuelle „Run workflow“ die Freigabe).
+
+## Reihenfolge für die Cloud
+
+1. PO-Fassung klären, Regeldaten + Fundstellen erfassen (`rules.ts` → Datentabellen).
+2. Datenmodell erweitern: DVL, Bonus, Bruchtest/Kataloge; Tests zuerst; `docs/data-model.html` nachziehen.
+3. Speicherung mit `local-vault`, Navigation mit `rad-navi`, Oberfläche Personen → Prüfung → Fächer/Bruchtests/Bonus.
+4. Sicherungsdatei (Export/Import) lokal.
+5. `manual_tests/` füllen, README mit Lizenzabschnitt.
