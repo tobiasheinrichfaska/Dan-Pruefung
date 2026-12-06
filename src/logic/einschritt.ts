@@ -34,12 +34,12 @@ export interface Vorlage {
 }
 
 const QUELLE_TOBIAS =
-  'Landesdanprüfung 05.12.2026 (Angabe Tobias), sinngemäß übernommen; Stufe angenommen, vor Einsatz prüfen';
+  'Landesdanprüfung 05.12.2026 (Angabe Tobias), sinngemäß übernommen; Stufe 2. Dan (Angabe Tobias)';
 
 /**
  * Ausgelieferte 1-Schritt-Vorlagen. Die PO nennt nur die Regeln, keine Szenarien; diese drei stammen aus
- * der Landesdanprüfung 05.12.2026 (Angaben von Tobias) (Wortlaut sinngemäß, Schreibweise der Techniknamen vereinheitlicht). Die Stufe ist
- * angenommen (Start laut Entscheidung: 2. Dan) und im Programm überschreibbar. Nichts hinzuerfinden.
+ * der Landesdanprüfung 05.12.2026 (Angaben von Tobias) (Wortlaut sinngemäß, Schreibweise der Techniknamen vereinheitlicht). Die Stufe
+ * (2. Dan) hat Tobias bestätigt; sie ist im Programm überschreibbar. Nichts hinzuerfinden.
  */
 export const einSchrittVorlagen: readonly Vorlage[] = [
   {
