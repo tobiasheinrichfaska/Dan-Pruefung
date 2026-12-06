@@ -57,3 +57,12 @@ describe('bonusAuswertung (PO 2024 Nr. 8e)', () => {
     expect(new Set(bonusKatalog.map((l) => l.id)).size).toBe(bonusKatalog.length);
   });
 });
+
+describe('bonusAuswertung – ungültige Grade', () => {
+  it('wertet ohne gültigen Dan-Grad nichts aus', () => {
+    for (const g of [0, 10, Number.NaN]) {
+      const r = bonusAuswertung({ lizenzIds: ['wt-kampfrichter'], lehrgaenge: 5 }, g);
+      expect(r).toMatchObject({ summe: 0, erreicht: false, kannAusgleichen: false });
+    }
+  });
+});

@@ -74,8 +74,11 @@ export function pruefeBruchtests(
   tests: Bruchtest[],
 ): { ok: boolean; fehlt: string[] } {
   const anf = bruchtestAnforderung.find((a) => a.grad === grad);
-  if (!anf || anf.anzahl === null || anf.kombination === null) return { ok: true, fehlt: [] };
+  if (!anf) return { ok: false, fehlt: ['Ungültiger Dan-Grad.'] };
+  if (anf.anzahl === null || anf.kombination === null) return { ok: true, fehlt: [] };
   const fehlt: string[] = [];
+  if (tests.some((t) => schluessel(t) === ''))
+    fehlt.push('Jeder Bruchtest braucht eine Bezeichnung.');
 
   const techniken = verschiedene(tests);
   if (techniken < anf.anzahl) {

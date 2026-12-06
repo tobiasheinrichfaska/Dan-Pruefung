@@ -57,8 +57,25 @@ describe('pruefeBruchtests', () => {
     expect(r).toEqual({ ok: true, fehlt: [] });
   });
 
-  it('Grad 5 und unbekannte Grade sind immer ok', () => {
-    expect(pruefeBruchtests(5, [])).toEqual({ ok: true, fehlt: [] });
-    expect(pruefeBruchtests(42, [])).toEqual({ ok: true, fehlt: [] });
+  it('ab Grad 4 gibt es keine Zählprüfung', () => {
+    for (const g of [4, 5, 9]) expect(pruefeBruchtests(g, [])).toEqual({ ok: true, fehlt: [] });
+    expect(pruefeBruchtests(42, []).ok).toBe(false);
+  });
+});
+
+describe('pruefeBruchtests – Randfälle', () => {
+  it('lehnt unbekannte Grade ab', () => {
+    for (const g of [0, 10, -1, 1.5, Number.NaN]) {
+      expect(pruefeBruchtests(g, []).ok).toBe(false);
+    }
+  });
+  it('meldet leere Bezeichnungen', () => {
+    const r = pruefeBruchtests(1, [{ bezeichnung: ' ', art: 'einzel' }]);
+    expect(r.fehlt).toContain('Jeder Bruchtest braucht eine Bezeichnung.');
+  });
+  it('leere Liste bei Dan 1 ergibt drei Meldungen oder weniger, aber nicht ok', () => {
+    const r = pruefeBruchtests(1, []);
+    expect(r.ok).toBe(false);
+    expect(r.fehlt.length).toBeGreaterThan(0);
   });
 });

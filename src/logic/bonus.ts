@@ -171,8 +171,18 @@ const runde1 = (x: number): number => Math.round(x * 10) / 10;
 
 /** Bonusauswertung für Dan-Anwärter (grad 1–9); Quelle: PO 2024 (Stand 12.09.2026), Zweiter Teil § 2 Nr. 8e, S. 40 */
 export const bonusAuswertung = (eingabe: BonusEingabe, grad: number): BonusErgebnis => {
+  // Poom-Grade sind (noch) nicht im Modell; ohne gültigen Dan-Grad gibt es keine Auswertung.
+  if (!Number.isInteger(grad) || grad < 1 || grad > 9) {
+    return {
+      summe: 0,
+      schwelle: bonusRegel.schwelleDan,
+      erreicht: false,
+      kannAusgleichen: false,
+      angerechnet: [],
+    };
+  }
   const ids = new Set(eingabe.lizenzIds);
-  const istDan = grad >= 1 && grad <= 9;
+  const istDan = true;
   const besteJeGruppe = new Map<BonusGruppe, BonusLizenz>();
   for (const l of bonusKatalog) {
     if (!ids.has(l.id) || (istDan && l.nurPoom)) continue;
