@@ -11,6 +11,7 @@ import type {
 import { leererBestand } from './model.ts';
 import type { Result } from './actions.ts';
 import type { Bruchtest } from './bruchtest.ts';
+import type { Aufbau, Katalog, Sprache, StellungEintrag, TechnikEintrag } from './katalog.ts';
 
 /** Minimale Schnittstelle zu einem Speicherplatz (local-vault: `readSlot`/`writeSlot`). */
 export interface SlotSpeicher {
@@ -53,7 +54,48 @@ function bruchtest(x: unknown): Bruchtest | null {
   const bezeichnung = text(x.bezeichnung);
   if (bezeichnung === null || (x.art !== 'einzel' && x.art !== 'sprung')) return null;
   const folge = text(x.folgeId);
-  return folge ? { bezeichnung, art: x.art, folgeId: folge } : { bezeichnung, art: x.art };
+  const a = aufbau(x.aufbau);
+  if (x.aufbau !== undefined && a === null) return null;
+  return {
+    bezeichnung,
+    art: x.art,
+    ...(folge ? { folgeId: folge } : {}),
+    ...(a ? { aufbau: a } : {}),
+  };
+}
+
+const seite = (x: unknown): 'links' | 'rechts' | null =>
+  x === 'links' || x === 'rechts' ? x : null;
+
+function aufbau(x: unknown): Aufbau | null {
+  if (!istObjekt(x)) return null;
+  const fussVorne = seite(x.fussVorne);
+  const s = seite(x.seite);
+  const stellungId = text(x.stellungId);
+  const technikId = text(x.technikId);
+  if (!fussVorne || !s || stellungId === null || technikId === null) return null;
+  return { fussVorne, stellungId, technikId, seite: s };
+}
+
+function eintrag(x: unknown): StellungEintrag | null {
+  if (!istObjekt(x)) return null;
+  const id = text(x.id);
+  const de = text(x.de);
+  if (id === null || de === null) return null;
+  return { id, de, ko: text(x.ko) ?? '' };
+}
+
+function katalog(x: unknown): Katalog | null {
+  if (x === undefined) return { stellungen: [], techniken: [] };
+  if (!istObjekt(x) || !Array.isArray(x.stellungen) || !Array.isArray(x.techniken)) return null;
+  const stellungen = x.stellungen.map(eintrag);
+  const techniken = x.techniken.map((t): TechnikEintrag | null => {
+    const e = eintrag(t);
+    const a = istObjekt(t) ? t.art : undefined;
+    return e && (a === 'hand' || a === 'fuss' || a === 'sprung') ? { ...e, art: a } : null;
+  });
+  if (stellungen.includes(null) || techniken.includes(null)) return null;
+  return { stellungen: stellungen as StellungEintrag[], techniken: techniken as TechnikEintrag[] };
 }
 
 function bonus(x: unknown): BonusAngaben {
@@ -130,7 +172,10 @@ export function bestandLesen(json: string): Result<Bestand> {
   const personen = roh.personen.map(person);
   const schlecht = personen.findIndex((p) => p === null);
   if (schlecht >= 0) return fail(`Person ${schlecht + 1} ist unvollständig oder beschädigt.`);
-  return ok({ version: 1, personen: personen as Person[] });
+  const k = katalog(roh.katalog);
+  if (k === null) return fail('Die eigene Liste (Stellungen/Techniken) ist beschädigt.');
+  const sprache: Sprache = roh.sprache === 'ko' ? 'ko' : 'de';
+  return ok({ version: 1, personen: personen as Person[], katalog: k, sprache });
 }
 
 export const bestandSchreiben = (b: Bestand): string => JSON.stringify(b);

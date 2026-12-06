@@ -1,3 +1,5 @@
+import type { Aufbau } from './katalog.ts';
+
 /**
  * Bruchtest-Anforderungen und Prüfung der geplanten Bruchtests.
  * Quelle: PO 2024 (Stand 12.09.2026). Bezeichnungen sind Freitext (die Ansage laut Erster Teil § 3 Nr. 5e).
@@ -60,9 +62,13 @@ export interface Bruchtest {
   art: 'einzel' | 'sprung';
   /** Verbundene Tests (Kombination) teilen dieselbe folgeId; Reihenfolge = Array-Reihenfolge */
   folgeId?: string;
+  /** Strukturierter Aufbau aus der eigenen Liste; `bezeichnung` ist dann ein deutscher Stand beim Anlegen */
+  aufbau?: Aufbau;
 }
 
-const schluessel = (t: Bruchtest): string => t.bezeichnung.trim().toLowerCase();
+/** Gleiche Technik = verschieden gezählt nur, wenn die Technik selbst verschieden ist (Seite/Fuß egal). */
+const schluessel = (t: Bruchtest): string =>
+  t.aufbau ? `technik:${t.aufbau.technikId}` : t.bezeichnung.trim().toLowerCase();
 
 const verschiedene = (tests: readonly Bruchtest[]): number =>
   new Set(tests.map(schluessel).filter((s) => s !== '')).size;

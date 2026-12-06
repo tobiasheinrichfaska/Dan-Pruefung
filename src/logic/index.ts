@@ -8,3 +8,4 @@ export * from './speicher.ts';
 export * from './sicherung.ts';
 export * from './grade.ts';
 export * from './wahloptionen.ts';
+export * from './katalog.ts';

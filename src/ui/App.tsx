@@ -14,6 +14,7 @@ import {
   BruchtestSeite,
   DvlSeite,
   FaecherSeite,
+  ListeSeite,
   PersonenSeite,
   PruefungSeite,
   SicherungSeite,
@@ -27,6 +28,7 @@ const pages: PageTable = {
   dvl: { name: 'DVL' },
   pruefung: { name: 'Prüfung' },
   faecher: { name: 'Fächer' },
+  liste: { name: 'Liste' },
   bruchtest: { name: 'Bruchtests' },
   bonus: { name: 'Bonuspunkte' },
   sicherung: { name: 'Sicherung' },
@@ -35,7 +37,13 @@ const pages: PageTable = {
 const tree = distributor('wurzel', 'Dan-Prüfung', [
   areaNode(pages, 'personen-bereich', 'Personen', ['personen']),
   areaNode(pages, 'person-bereich', 'Person', ['stamm', 'dvl']),
-  areaNode(pages, 'pruefung-bereich', 'Prüfung', ['pruefung', 'faecher', 'bruchtest', 'bonus']),
+  areaNode(pages, 'pruefung-bereich', 'Prüfung', [
+    'pruefung',
+    'faecher',
+    'liste',
+    'bruchtest',
+    'bonus',
+  ]),
   areaNode(pages, 'sicherung-bereich', 'Sicherung', ['sicherung']),
 ]);
 
@@ -85,6 +93,8 @@ function Hauptseite() {
         return <PruefungSeite key={person?.id} k={k} />;
       case 'faecher':
         return <FaecherSeite key={person?.id} k={k} />;
+      case 'liste':
+        return <ListeSeite k={k} />;
       case 'bruchtest':
         return <BruchtestSeite key={person?.id} k={k} />;
       case 'bonus':

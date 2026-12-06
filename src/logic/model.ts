@@ -1,4 +1,5 @@
 import type { Bruchtest } from './bruchtest.ts';
+import { leererKatalog, type Katalog, type Sprache } from './katalog.ts';
 
 /** Persisted shape. Pure data; no UI, no I/O. */
 import type { StufenArt } from './grade.ts';
@@ -68,6 +69,15 @@ export interface Person {
 export interface Bestand {
   version: 1;
   personen: Person[];
+  /** eigene Liste für Stellungen und Techniken (gilt für alle Personen) */
+  katalog: Katalog;
+  /** Schreibweise der aufgebauten Bezeichnungen */
+  sprache: Sprache;
 }
 
-export const leererBestand = (): Bestand => ({ version: 1, personen: [] });
+export const leererBestand = (): Bestand => ({
+  version: 1,
+  personen: [],
+  katalog: leererKatalog(),
+  sprache: 'de',
+});

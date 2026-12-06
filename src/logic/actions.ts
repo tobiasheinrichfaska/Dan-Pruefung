@@ -4,6 +4,13 @@ import { wahlProgramm } from './wahloptionen.ts';
 import { istStufe, type StufenArt } from './grade.ts';
 import { bonusKatalog } from './bonus.ts';
 import type { Bruchtest } from './bruchtest.ts';
+import {
+  bezeichnungAufbauen,
+  katalogVerwendet,
+  type KatalogTeil,
+  type Sprache,
+  type TechnikArt,
+} from './katalog.ts';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -173,13 +180,27 @@ export function bruchtestHinzufuegen(
   personId: string,
   test: Bruchtest,
 ): Result<Bestand> {
-  const bezeichnung = test.bezeichnung.trim();
-  if (bezeichnung === '') return fail('Die Bezeichnung darf nicht leer sein.');
   if (test.art !== 'einzel' && test.art !== 'sprung') return fail('Ungültige Art.');
+  let bezeichnung = test.bezeichnung.trim();
+  let art = test.art;
+  const aufbau = test.aufbau;
+  if (aufbau) {
+    // Aus der eigenen Liste aufgebaut: Bezeichnung (deutscher Stand) und Art kommen aus dem Aufbau.
+    const text = bezeichnungAufbauen(aufbau, b.katalog, 'de');
+    const technik = b.katalog.techniken.find((t) => t.id === aufbau.technikId);
+    if (text === null || !technik)
+      return fail('Stellung oder Technik steht nicht in der eigenen Liste.');
+    bezeichnung = text;
+    art = technik.art === 'sprung' ? 'sprung' : 'einzel';
+  }
+  if (bezeichnung === '') return fail('Die Bezeichnung darf nicht leer sein.');
   const folgeId = test.folgeId?.trim();
-  const neu: Bruchtest = folgeId
-    ? { bezeichnung, art: test.art, folgeId }
-    : { bezeichnung, art: test.art };
+  const neu: Bruchtest = {
+    bezeichnung,
+    art,
+    ...(folgeId ? { folgeId } : {}),
+    ...(aufbau ? { aufbau } : {}),
+  };
   return mitPerson(b, personId, (p) => {
     if (!p.pruefung) return fail('Es ist keine Prüfung geplant.');
     return ok({ ...p, pruefung: { ...p.pruefung, bruchtests: [...p.pruefung.bruchtests, neu] } });
@@ -215,4 +236,50 @@ export function wahloptionenSetzen(b: Bestand, personId: string, nrn: number[]):
       return fail(`Es sind höchstens ${prog.auswahl} Wahloptionen möglich.`);
     return ok({ ...p, pruefung: { ...p.pruefung, wahloptionen: eindeutig } });
   });
+}
+
+/** Legt einen Eintrag in der eigenen Liste an (Technik mit Art, Stellung ohne). */
+export function katalogEintragAnlegen(
+  b: Bestand,
+  teil: KatalogTeil,
+  id: string,
+  de: string,
+  ko: string,
+  technikArt: TechnikArt = 'hand',
+): Result<Bestand> {
+  const name = de.trim();
+  if (name === '') return fail('Der deutsche Name darf nicht leer sein.');
+  const liste = teil === 'stellung' ? b.katalog.stellungen : b.katalog.techniken;
+  if (liste.some((e) => e.id === id)) return fail('Die ID existiert bereits.');
+  if (liste.some((e) => e.de.trim().toLowerCase() === name.toLowerCase()))
+    return fail('Diesen Namen gibt es schon.');
+  if (teil === 'technik' && !['hand', 'fuss', 'sprung'].includes(technikArt))
+    return fail('Ungültige Technikart.');
+  const eintrag = { id, de: name, ko: ko.trim() };
+  const katalog =
+    teil === 'stellung'
+      ? { ...b.katalog, stellungen: [...b.katalog.stellungen, eintrag] }
+      : { ...b.katalog, techniken: [...b.katalog.techniken, { ...eintrag, art: technikArt }] };
+  return ok({ ...b, katalog });
+}
+
+/** Entfernt einen Eintrag, solange ihn kein geplanter Bruchtest nutzt. */
+export function katalogEintragEntfernen(
+  b: Bestand,
+  teil: KatalogTeil,
+  id: string,
+): Result<Bestand> {
+  const liste = teil === 'stellung' ? b.katalog.stellungen : b.katalog.techniken;
+  if (!liste.some((e) => e.id === id)) return fail('Eintrag nicht gefunden.');
+  if (katalogVerwendet(b, teil, id)) return fail('Der Eintrag wird in einem Bruchtest verwendet.');
+  const katalog =
+    teil === 'stellung'
+      ? { ...b.katalog, stellungen: b.katalog.stellungen.filter((e) => e.id !== id) }
+      : { ...b.katalog, techniken: b.katalog.techniken.filter((e) => e.id !== id) };
+  return ok({ ...b, katalog });
+}
+
+export function spracheSetzen(b: Bestand, sprache: Sprache): Result<Bestand> {
+  if (sprache !== 'de' && sprache !== 'ko') return fail('Unbekannte Sprache.');
+  return ok({ ...b, sprache });
 }

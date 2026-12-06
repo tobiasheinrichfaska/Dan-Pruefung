@@ -2,6 +2,14 @@ import { useRef, useState, type ReactNode } from 'react';
 import { LockSettings } from 'local-vault';
 import { vault } from '../vault.ts';
 import {
+  bezeichnungAufbauen,
+  bruchtestText,
+  katalogEintragAnlegen,
+  katalogEintragEntfernen,
+  spracheSetzen,
+  type Seite,
+  type Sprache,
+  type TechnikArt,
   wahlProgramm,
   pruefeWahl,
   wahloptionenSetzen,
@@ -374,7 +382,8 @@ export function BruchtestSeite({ k }: { k: Kontext }) {
       <ol>
         {pr.bruchtests.map((t, i) => (
           <li key={`${i}-${t.bezeichnung}`}>
-            {t.bezeichnung} ({t.art === 'sprung' ? 'Sprung' : 'Einzel'}
+            {bruchtestText(t, k.bestand.katalog, k.bestand.sprache)} (
+            {t.art === 'sprung' ? 'Sprung' : 'Einzel'}
             {t.folgeId ? `, Kombination ${t.folgeId}` : ''}){' '}
             <button
               type="button"
@@ -416,6 +425,181 @@ export function BruchtestSeite({ k }: { k: Kontext }) {
           <input value={folge} onChange={(e) => setFolge(e.target.value)} placeholder="z. B. A" />
         </Zeile>
         <button type="submit">Bruchtest hinzufügen</button>
+      </form>
+      <AufbauForm k={k} personId={p.id} folge={folge} setFolge={setFolge} />
+    </section>
+  );
+}
+
+function AufbauForm({
+  k,
+  personId,
+  folge,
+  setFolge,
+}: {
+  k: Kontext;
+  personId: string;
+  folge: string;
+  setFolge: (f: string) => void;
+}) {
+  const { katalog, sprache } = k.bestand;
+  const [fuss, setFuss] = useState<Seite>('links');
+  const [stellung, setStellung] = useState('');
+  const [technik, setTechnik] = useState('');
+  const [seite, setSeite] = useState<Seite>('rechts');
+  if (katalog.stellungen.length === 0 || katalog.techniken.length === 0)
+    return (
+      <p>
+        Für den Aufbau aus der eigenen Liste zuerst im Bereich „Liste“ Stellungen und Techniken
+        anlegen.
+      </p>
+    );
+  const aufbau = {
+    fussVorne: fuss,
+    stellungId: stellung || (katalog.stellungen[0]?.id ?? ''),
+    technikId: technik || (katalog.techniken[0]?.id ?? ''),
+    seite,
+  };
+  const vorschau = bezeichnungAufbauen(aufbau, katalog, sprache);
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        k.anwenden(
+          bruchtestHinzufuegen(k.bestand, personId, {
+            bezeichnung: '',
+            art: 'einzel',
+            aufbau,
+            ...(folge.trim() ? { folgeId: folge } : {}),
+          }),
+        );
+      }}
+    >
+      <h3>Aus eigener Liste aufbauen</h3>
+      <Zeile label="Fuß vorne">
+        <select value={fuss} onChange={(e) => setFuss(e.target.value as Seite)}>
+          <option value="links">links</option>
+          <option value="rechts">rechts</option>
+        </select>
+      </Zeile>
+      <Zeile label="Stellung">
+        <select value={aufbau.stellungId} onChange={(e) => setStellung(e.target.value)}>
+          {katalog.stellungen.map((x) => (
+            <option key={x.id} value={x.id}>
+              {sprache === 'ko' && x.ko ? x.ko : x.de}
+            </option>
+          ))}
+        </select>
+      </Zeile>
+      <Zeile label="Technik">
+        <select value={aufbau.technikId} onChange={(e) => setTechnik(e.target.value)}>
+          {katalog.techniken.map((x) => (
+            <option key={x.id} value={x.id}>
+              {sprache === 'ko' && x.ko ? x.ko : x.de}
+            </option>
+          ))}
+        </select>
+      </Zeile>
+      <Zeile label="Seite">
+        <select value={seite} onChange={(e) => setSeite(e.target.value as Seite)}>
+          <option value="links">links</option>
+          <option value="rechts">rechts</option>
+        </select>
+      </Zeile>
+      <Zeile label="Kombination (gleiche Kennung = verbunden)">
+        <input value={folge} onChange={(e) => setFolge(e.target.value)} placeholder="z. B. A" />
+      </Zeile>
+      <p role="status">Vorschau: {vorschau}</p>
+      <button type="submit">Aufgebauten Bruchtest hinzufügen</button>
+    </form>
+  );
+}
+
+export function ListeSeite({ k }: { k: Kontext }) {
+  const { katalog, sprache } = k.bestand;
+  const [teil, setTeil] = useState<'stellung' | 'technik'>('stellung');
+  const [de, setDe] = useState('');
+  const [ko, setKo] = useState('');
+  const [art, setArt] = useState<TechnikArt>('hand');
+  return (
+    <section>
+      <h2>Eigene Liste: Stellungen und Techniken</h2>
+      <p>
+        Die PO enthält keine Kataloge; hier pflegst du sie selbst. Daraus baut die App die
+        Bezeichnungen der Bruchtests auf (Fuß vorne, Stellung, Technik, Seite).
+      </p>
+      <Zeile label="Schreibweise">
+        <select
+          value={sprache}
+          onChange={(e) => k.anwenden(spracheSetzen(k.bestand, e.target.value as Sprache))}
+        >
+          <option value="de">Deutsch</option>
+          <option value="ko">Koreanisch (Umschrift)</option>
+        </select>
+      </Zeile>
+      <h3>Stellungen</h3>
+      <ul>
+        {katalog.stellungen.map((x) => (
+          <li key={x.id}>
+            {x.de}
+            {x.ko ? ` / ${x.ko}` : ''}{' '}
+            <button
+              type="button"
+              onClick={() => k.anwenden(katalogEintragEntfernen(k.bestand, 'stellung', x.id))}
+            >
+              Entfernen
+            </button>
+          </li>
+        ))}
+      </ul>
+      <h3>Techniken</h3>
+      <ul>
+        {katalog.techniken.map((x) => (
+          <li key={x.id}>
+            {x.de}
+            {x.ko ? ` / ${x.ko}` : ''} (
+            {x.art === 'hand' ? 'Hand' : x.art === 'fuss' ? 'Fuß' : 'Sprung'}){' '}
+            <button
+              type="button"
+              onClick={() => k.anwenden(katalogEintragEntfernen(k.bestand, 'technik', x.id))}
+            >
+              Entfernen
+            </button>
+          </li>
+        ))}
+      </ul>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (k.anwenden(katalogEintragAnlegen(k.bestand, teil, neueId(), de, ko, art))) {
+            setDe('');
+            setKo('');
+          }
+        }}
+      >
+        <h3>Neuer Eintrag</h3>
+        <Zeile label="Art des Eintrags">
+          <select value={teil} onChange={(e) => setTeil(e.target.value as 'stellung' | 'technik')}>
+            <option value="stellung">Stellung</option>
+            <option value="technik">Technik</option>
+          </select>
+        </Zeile>
+        <Zeile label="Name deutsch">
+          <input value={de} onChange={(e) => setDe(e.target.value)} />
+        </Zeile>
+        <Zeile label="Name koreanisch (Umschrift, optional)">
+          <input value={ko} onChange={(e) => setKo(e.target.value)} />
+        </Zeile>
+        {teil === 'technik' && (
+          <Zeile label="Technikart">
+            <select value={art} onChange={(e) => setArt(e.target.value as TechnikArt)}>
+              <option value="hand">Handtechnik</option>
+              <option value="fuss">Fußtechnik</option>
+              <option value="sprung">Sprungtechnik</option>
+            </select>
+          </Zeile>
+        )}
+        <button type="submit">Eintrag anlegen</button>
       </form>
     </section>
   );
