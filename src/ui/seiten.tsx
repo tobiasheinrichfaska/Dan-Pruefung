@@ -3,6 +3,14 @@ import { LockSettings } from 'local-vault';
 import { vault } from '../vault.ts';
 import {
   alterPruefen,
+  bonusAuswertung,
+  bonusKatalog,
+  bonusRegel,
+  bonusSetzen,
+  bruchtestAnforderung,
+  bruchtestEntfernen,
+  bruchtestHinzufuegen,
+  pruefeBruchtests,
   dvlSetzen,
   fachAnlegen,
   fruehesterTermin,
@@ -317,6 +325,153 @@ export function SicherungSeite({ k }: { k: Kontext }) {
           Alle Daten bleiben verschlüsselt auf diesem Gerät. Es werden keine Daten übertragen.
         </small>
       </p>
+    </section>
+  );
+}
+
+export function BruchtestSeite({ k }: { k: Kontext }) {
+  const p = k.person;
+  const [bez, setBez] = useState('');
+  const [art, setArt] = useState<'einzel' | 'sprung'>('einzel');
+  const [folge, setFolge] = useState('');
+  if (!p) return <OhnePerson />;
+  const pr = p.pruefung;
+  if (!pr) return <p>Bitte zuerst eine Prüfung planen.</p>;
+  const anf =
+    pr.art === 'dan' ? bruchtestAnforderung.find((a) => a.grad === pr.zielGrad) : undefined;
+  const pruefung = pr.art === 'dan' ? pruefeBruchtests(pr.zielGrad, pr.bruchtests) : null;
+  return (
+    <section>
+      <h2>{p.name}: Bruchtests</h2>
+      {pr.art === 'poom' && (
+        <p>
+          Kinder und Jugendliche unter 15 Jahre führen keine Bruchtests durch (PO Erster Teil § 3
+          Nr. 5a).
+        </p>
+      )}
+      {anf && anf.anzahl !== null && (
+        <p>
+          Anforderung {pr.zielGrad}. Dan: {anf.anzahl} verschiedene Techniken, davon eine{' '}
+          {anf.kombination}er-Kombination
+          {anf.sprungtechniken > 0
+            ? ` und ${anf.sprungtechniken} verschiedene Sprungtechnik(en)`
+            : ''}
+          .
+        </p>
+      )}
+      {anf && anf.anzahl === null && (
+        <p>Ab dem 4. Dan: Technik(en) mit erhöhtem Schwierigkeitsgrad nach eigener Wahl.</p>
+      )}
+      <ol>
+        {pr.bruchtests.map((t, i) => (
+          <li key={`${i}-${t.bezeichnung}`}>
+            {t.bezeichnung} ({t.art === 'sprung' ? 'Sprung' : 'Einzel'}
+            {t.folgeId ? `, Kombination ${t.folgeId}` : ''}){' '}
+            <button
+              type="button"
+              onClick={() => k.anwenden(bruchtestEntfernen(k.bestand, p.id, i))}
+            >
+              Entfernen
+            </button>
+          </li>
+        ))}
+      </ol>
+      {pruefung && (
+        <ul>
+          {pruefung.ok ? (
+            <li>Die Mengenvorgaben sind erfüllt.</li>
+          ) : (
+            pruefung.fehlt.map((f) => <li key={f}>{f}</li>)
+          )}
+        </ul>
+      )}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const test = folge.trim()
+            ? { bezeichnung: bez, art, folgeId: folge }
+            : { bezeichnung: bez, art };
+          if (k.anwenden(bruchtestHinzufuegen(k.bestand, p.id, test))) setBez('');
+        }}
+      >
+        <Zeile label="Angesagte Technik">
+          <input value={bez} onChange={(e) => setBez(e.target.value)} />
+        </Zeile>
+        <Zeile label="Art">
+          <select value={art} onChange={(e) => setArt(e.target.value as 'einzel' | 'sprung')}>
+            <option value="einzel">Einzeltechnik</option>
+            <option value="sprung">Sprungtechnik</option>
+          </select>
+        </Zeile>
+        <Zeile label="Kombination (gleiche Kennung = verbunden)">
+          <input value={folge} onChange={(e) => setFolge(e.target.value)} placeholder="z. B. A" />
+        </Zeile>
+        <button type="submit">Bruchtest hinzufügen</button>
+      </form>
+    </section>
+  );
+}
+
+export function BonusSeite({ k }: { k: Kontext }) {
+  const p = k.person;
+  if (!p) return <OhnePerson />;
+  const pr = p.pruefung;
+  if (!pr) return <p>Bitte zuerst eine Prüfung planen.</p>;
+  const poom = pr.art === 'poom';
+  const katalog = bonusKatalog.filter((l) => poom || !l.nurPoom);
+  const e = bonusAuswertung(p.bonus, pr.zielGrad, pr.art);
+  const setze = (lizenzIds: string[], lehrgaenge: number) =>
+    k.anwenden(bonusSetzen(k.bestand, p.id, { lizenzIds, lehrgaenge }));
+  return (
+    <section>
+      <h2>{p.name}: Bonuspunkte</h2>
+      <p>
+        Bonuspunkte können eine Nein-Bewertung in einer Prüfungsdisziplin ausgleichen, wenn die
+        Summe mindestens {e.schwelle} beträgt (PO Zweiter Teil § 2 Nr. 8). Je Gruppe zählt nur die
+        höchstrangige Lizenz.
+      </p>
+      <ul style={{ listStyle: 'none', padding: 0 }}>
+        {katalog.map((l) => (
+          <li key={l.id}>
+            <label>
+              <input
+                type="checkbox"
+                checked={p.bonus.lizenzIds.includes(l.id)}
+                onChange={(ev) =>
+                  setze(
+                    ev.target.checked
+                      ? [...p.bonus.lizenzIds, l.id]
+                      : p.bonus.lizenzIds.filter((i) => i !== l.id),
+                    p.bonus.lehrgaenge,
+                  )
+                }
+              />{' '}
+              {l.name} ({String(l.wert).replace('.', ',')})
+            </label>
+          </li>
+        ))}
+      </ul>
+      <Zeile label={`Breitensportlehrgänge (höchstens ${bonusRegel.maxLehrgaenge} zählen)`}>
+        <input
+          type="number"
+          min={0}
+          value={p.bonus.lehrgaenge}
+          onChange={(ev) =>
+            setze(p.bonus.lizenzIds, Math.max(0, Math.floor(Number(ev.target.value)) || 0))
+          }
+        />
+      </Zeile>
+      <p role="status">
+        Summe: {String(e.summe).replace('.', ',')} von {String(e.schwelle).replace('.', ',')} —{' '}
+        {e.erreicht
+          ? 'erreicht, eine Nein-Bewertung kann ausgeglichen werden'
+          : 'noch nicht erreicht'}
+        .
+      </p>
+      <small>
+        Die Lizenzen müssen am Prüfungstag gültig sein; die Lehrgänge innerhalb der
+        Vorbereitungszeit liegen.
+      </small>
     </section>
   );
 }

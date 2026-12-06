@@ -10,6 +10,8 @@ import {
   type Result,
 } from '../logic/index.ts';
 import {
+  BonusSeite,
+  BruchtestSeite,
   DvlSeite,
   FaecherSeite,
   PersonenSeite,
@@ -25,8 +27,8 @@ const pages: PageTable = {
   dvl: { name: 'DVL' },
   pruefung: { name: 'Prüfung' },
   faecher: { name: 'Fächer' },
-  bruchtest: { name: 'Bruchtests', planned: true },
-  bonus: { name: 'Bonuspunkte', planned: true },
+  bruchtest: { name: 'Bruchtests' },
+  bonus: { name: 'Bonuspunkte' },
   sicherung: { name: 'Sicherung' },
 };
 
@@ -83,6 +85,10 @@ function Hauptseite() {
         return <PruefungSeite key={person?.id} k={k} />;
       case 'faecher':
         return <FaecherSeite key={person?.id} k={k} />;
+      case 'bruchtest':
+        return <BruchtestSeite key={person?.id} k={k} />;
+      case 'bonus':
+        return <BonusSeite key={person?.id} k={k} />;
       case 'sicherung':
         return <SicherungSeite k={k} />;
       default:

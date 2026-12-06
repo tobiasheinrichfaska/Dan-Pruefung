@@ -1,5 +1,7 @@
-import type { Bestand, DvlRecord, Fach, GradArt, Person, Pruefung } from './model.ts';
+import type { Bestand, BonusAngaben, DvlRecord, Fach, GradArt, Person, Pruefung } from './model.ts';
 import { rules } from './rules.ts';
+import { bonusKatalog } from './bonus.ts';
+import type { Bruchtest } from './bruchtest.ts';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 const ok = <T>(value: T): Result<T> => ({ ok: true, value });
@@ -32,6 +34,7 @@ export function personAnlegen(b: Bestand, id: string, name: string): Result<Best
     geburtsdatum: null,
     laufbahnbeginn: null,
     dvl: { geplantAm: null, absolviertAm: null, notiz: '' },
+    bonus: { lizenzIds: [], lehrgaenge: 0 },
     pruefung: null,
   };
   return ok({ ...b, personen: [...b.personen, person] });
@@ -99,6 +102,7 @@ export function pruefungPlanen(
       zielGrad,
       geplantAm,
       faecher: p.pruefung?.faecher ?? [],
+      bruchtests: p.pruefung?.bruchtests ?? [],
     };
     return ok({ ...p, pruefung });
   });
@@ -141,6 +145,48 @@ export function pruefungsfachSetzen(
         ...p.pruefung,
         faecher: faecher.map((f) => (f.id === fachId ? { ...f, pruefungsfach: wert } : f)),
       },
+    });
+  });
+}
+
+/** Setzt die Bonus-Angaben; Lizenz-IDs müssen im Katalog stehen, Lehrgänge eine ganze Zahl ≥ 0 sein. */
+export function bonusSetzen(b: Bestand, personId: string, angaben: BonusAngaben): Result<Bestand> {
+  const bekannt = new Set(bonusKatalog.map((l) => l.id));
+  if (angaben.lizenzIds.some((id) => !bekannt.has(id))) return fail('Unbekannte Lizenz.');
+  if (!Number.isInteger(angaben.lehrgaenge) || angaben.lehrgaenge < 0)
+    return fail('Die Zahl der Lehrgänge muss eine ganze Zahl ab 0 sein.');
+  const lizenzIds = [...new Set(angaben.lizenzIds)];
+  return mitPerson(b, personId, (p) =>
+    ok({ ...p, bonus: { lizenzIds, lehrgaenge: angaben.lehrgaenge } }),
+  );
+}
+
+export function bruchtestHinzufuegen(
+  b: Bestand,
+  personId: string,
+  test: Bruchtest,
+): Result<Bestand> {
+  const bezeichnung = test.bezeichnung.trim();
+  if (bezeichnung === '') return fail('Die Bezeichnung darf nicht leer sein.');
+  if (test.art !== 'einzel' && test.art !== 'sprung') return fail('Ungültige Art.');
+  const folgeId = test.folgeId?.trim();
+  const neu: Bruchtest = folgeId
+    ? { bezeichnung, art: test.art, folgeId }
+    : { bezeichnung, art: test.art };
+  return mitPerson(b, personId, (p) => {
+    if (!p.pruefung) return fail('Es ist keine Prüfung geplant.');
+    return ok({ ...p, pruefung: { ...p.pruefung, bruchtests: [...p.pruefung.bruchtests, neu] } });
+  });
+}
+
+export function bruchtestEntfernen(b: Bestand, personId: string, index: number): Result<Bestand> {
+  return mitPerson(b, personId, (p) => {
+    if (!p.pruefung) return fail('Es ist keine Prüfung geplant.');
+    if (!Number.isInteger(index) || index < 0 || index >= p.pruefung.bruchtests.length)
+      return fail('Bruchtest nicht gefunden.');
+    return ok({
+      ...p,
+      pruefung: { ...p.pruefung, bruchtests: p.pruefung.bruchtests.filter((_, i) => i !== index) },
     });
   });
 }

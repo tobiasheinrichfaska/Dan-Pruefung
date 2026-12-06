@@ -1,3 +1,5 @@
+import type { Bruchtest } from './bruchtest.ts';
+
 /** Persisted shape. Pure data; no UI, no I/O. */
 export type GradArt = 'dan' | 'poom';
 
@@ -35,6 +37,14 @@ export interface Pruefung {
   zielGrad: number;
   geplantAm: string | null;
   faecher: Fach[];
+  /** geplante Bruchtests (Freitext-Ansage, Art, Kombination), geprüft mit `pruefeBruchtests` */
+  bruchtests: Bruchtest[];
+}
+
+/** Bonuspunkte-Angaben (PO Zweiter Teil § 2 Nr. 8): Lizenz-IDs aus `bonusKatalog` + Zahl der Lehrgänge */
+export interface BonusAngaben {
+  lizenzIds: string[];
+  lehrgaenge: number;
 }
 
 export interface Person {
@@ -46,6 +56,7 @@ export interface Person {
   /** Mit welchem Grad begann die Schwarzgurtlaufbahn (PO Dritter Teil § 3 Nr. 6b, S. 49) */
   laufbahnbeginn: GradArt | null;
   dvl: DvlRecord;
+  bonus: BonusAngaben;
   pruefung: Pruefung | null;
 }
 

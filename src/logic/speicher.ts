@@ -1,6 +1,16 @@
-import type { Bestand, DanGrad, DvlRecord, Fach, GradArt, Person, Pruefung } from './model.ts';
+import type {
+  Bestand,
+  BonusAngaben,
+  DanGrad,
+  DvlRecord,
+  Fach,
+  GradArt,
+  Person,
+  Pruefung,
+} from './model.ts';
 import { leererBestand } from './model.ts';
 import type { Result } from './actions.ts';
+import type { Bruchtest } from './bruchtest.ts';
 
 /** Minimale Schnittstelle zu einem Speicherplatz (local-vault: `readSlot`/`writeSlot`). */
 export interface SlotSpeicher {
@@ -37,6 +47,26 @@ function fach(x: unknown): Fach | null {
   return { id, name, pruefungsfach: x.pruefungsfach === true };
 }
 
+function bruchtest(x: unknown): Bruchtest | null {
+  if (!istObjekt(x)) return null;
+  const bezeichnung = text(x.bezeichnung);
+  if (bezeichnung === null || (x.art !== 'einzel' && x.art !== 'sprung')) return null;
+  const folge = text(x.folgeId);
+  return folge ? { bezeichnung, art: x.art, folgeId: folge } : { bezeichnung, art: x.art };
+}
+
+function bonus(x: unknown): BonusAngaben {
+  const o = istObjekt(x) ? x : {};
+  const ids = Array.isArray(o.lizenzIds)
+    ? o.lizenzIds.filter((i): i is string => typeof i === 'string')
+    : [];
+  const n =
+    typeof o.lehrgaenge === 'number' && Number.isInteger(o.lehrgaenge) && o.lehrgaenge >= 0
+      ? o.lehrgaenge
+      : 0;
+  return { lizenzIds: ids, lehrgaenge: n };
+}
+
 function pruefung(x: unknown): Pruefung | null | 'fehler' {
   if (x === null || x === undefined) return null;
   if (!istObjekt(x)) return 'fehler';
@@ -44,12 +74,15 @@ function pruefung(x: unknown): Pruefung | null | 'fehler' {
   if (id === null || typeof x.zielGrad !== 'number' || !Array.isArray(x.faecher)) return 'fehler';
   const faecher = x.faecher.map(fach);
   if (faecher.some((f) => f === null)) return 'fehler';
+  if (Array.isArray(x.bruchtests) && x.bruchtests.some((t) => bruchtest(t) === null))
+    return 'fehler';
   return {
     id,
     art: art(x.art) ?? 'dan',
     zielGrad: x.zielGrad,
     geplantAm: text(x.geplantAm),
     faecher: faecher as Fach[],
+    bruchtests: Array.isArray(x.bruchtests) ? (x.bruchtests.map(bruchtest) as Bruchtest[]) : [],
   };
 }
 
@@ -74,6 +107,7 @@ function person(x: unknown): Person | null {
     geburtsdatum: text(x.geburtsdatum),
     laufbahnbeginn: art(x.laufbahnbeginn),
     dvl,
+    bonus: bonus(x.bonus),
     pruefung: p,
   };
 }
