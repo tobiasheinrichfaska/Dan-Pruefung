@@ -13,7 +13,7 @@ davon höchstens 5 als Prüfungsfächer), Bruchtestplanung mit aufgebauten Techn
 (verschlüsselte lokale Speicherung), `rad-navi` (Navigation). Rein lokal, **kein Datenaustausch**.
 Öffentliches Repo: **keine echten Personen- oder Prüfungsdaten**, nichts über Vereine/Prüflinge.
 
-**Stand 2026-12-06:** Gerüst + Logik für Personen/Dan/Prüfung/Fächer; Regeldaten Dan 1–9 aus der DTU-PO (Stand 12.09.2026) mit Fundstellen (23 Tests). Alles Weitere steht in
+**Stand 2026-12-06:** Gerüst + Logik für Personen/Dan/Prüfung/Fächer; Regeldaten Dan 1–9 aus der DTU-PO (Stand 12.09.2026) mit Fundstellen (44 Tests); Bonuspunkte-Auswertung, Bruchtest-Mengenprüfung, `dvlSetzen`. Alles Weitere steht in
 [`docs/planung.md`](docs/planung.md) — dort anfangen. Bearbeitung ab jetzt in den Cloud-Sessions.
 
 ## Branchregel
@@ -33,6 +33,7 @@ Ein Push auf `test` veröffentlicht in die Test-Zone, ein Merge nach `main` in d
 | `manual_tests/`                                                       | Anleitungen für menschliche Tester                                                                    |
 | `src/logic/model.ts`                                                  | Datentypen (Bestand, Person, Prüfung, Fach)                                                           |
 | `src/logic/rules.ts`                                                  | Regeln als Daten: Dan 1–9 (Zeit, Alter, Wahlpflicht, Bruchtest), Bonusregel, je mit Fundstelle        |
+| `src/logic/bonus.ts`, `bruchtest.ts`                                  | Bonuskatalog + `bonusAuswertung`; Bruchtest-Mengenregeln + `pruefeBruchtests`                         |
 | `src/logic/zulassung.ts`                                              | `fruehesterTermin` (letzter Dan + Vorbereitungszeit − 14 Tage)                                        |
 | `src/logic/actions.ts`                                                | Reine Zustandsübergänge mit `Result`                                                                  |
 | `src/ui/`                                                             | Oberfläche (noch leer)                                                                                |
@@ -57,7 +58,7 @@ Ein Push auf `test` veröffentlicht in die Test-Zone, ein Merge nach `main` in d
 
 - PO 2024 (Stand 12.09.2026) nur teilweise umgesetzt: Dan-Programm-Kennzahlen und Bonusregel stehen als Daten; die Wahloptionen im Wortlaut, Mindestalter-Prüfung (Geburtsdatum fehlt im Modell) und Bonus-Berechnung fehlen noch. Gültigkeit der Fassung vor Einsatz auf dtu.de gegenprüfen.
 - DVL = Danvorbereitungslehrgang; Felder (`geplantAm`, `absolviertAm`, `notiz`) bewusst schlicht, die PO macht keine weiteren Vorgaben dazu.
-- Bruchtestplanung, Bonusnote und 1-Schritt-Kampf-Vorlagen (Start 2. Dan, umordenbar, aufbauend Kup/Dan, Rückmeldung per `mailto:`) nur geplant, noch nicht im Modell. Das Modell kennt bisher nur Dan 1–9, keine Kup-Grade.
+- Bruchtest-Bezeichnungs-Generator (nicht aus der PO ableitbar, zurückgestellt), `BonusEintrag` im Personenmodell und 1-Schritt-Kampf-Vorlagen (Start 2. Dan, umordenbar, aufbauend Kup/Dan, Rückmeldung per `mailto:`) nur geplant, noch nicht im Modell. Das Modell kennt bisher nur Dan 1–9, keine Kup-Grade.
 - Die DTU-PO-PDFs sind per Web-Abruf nicht lesbar; Text mit `pdftotext -layout` bzw. `pypdf` extrahieren (siehe `docs/planung.md`).
 - Keine Oberfläche, keine Speicherung, keine Sicherungsdatei.
 - Veröffentlichung läuft (2026-12-06, per Handstart geprüft): GitHub-Actions-Umgebungen `live` (nur Zweig `main`) und `test` (nur Zweig `test`) mit den Variablen `BUNNY_ZONE`, `BUNNY_ADRESSE` und dem Secret `BUNNY_STORAGE_PASSWORT` (Zonen im privaten bunny-Konto; Passwort nur im eigenen Terminal setzen, nie in Repo oder Chat). Ein normaler Push startet den Lauf von selbst (beobachtet 2026-12-06, nachdem Actions im Repo einmal im Browser bestätigt wurde). Veröffentlicht wird nur `index.html`; auf der Seite steht noch der Platzhalter.

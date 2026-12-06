@@ -1,4 +1,4 @@
-import type { Bestand, Fach, Person, Pruefung } from './model.ts';
+import type { Bestand, DvlRecord, Fach, Person, Pruefung } from './model.ts';
 import { rules } from './rules.ts';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -40,6 +40,20 @@ export function letztenDanSetzen(
     return fail(`Der Dan-Grad muss zwischen ${rules.minDan} und ${rules.maxDan} liegen.`);
   if (!istDatum(datum)) return fail('Ungültiges Datum.');
   return mitPerson(b, personId, (p) => ok({ ...p, letzterDan: { grad, datum } }));
+}
+
+/** Updates only the given DVL fields; dates must be null or ISO dates. */
+export function dvlSetzen(b: Bestand, personId: string, teil: Partial<DvlRecord>): Result<Bestand> {
+  for (const d of [teil.geplantAm, teil.absolviertAm]) {
+    if (d !== undefined && d !== null && !istDatum(d)) return fail('Ungültiges Datum.');
+  }
+  return mitPerson(b, personId, (p) => {
+    const neu: DvlRecord = { ...p.dvl };
+    if (teil.geplantAm !== undefined) neu.geplantAm = teil.geplantAm;
+    if (teil.absolviertAm !== undefined) neu.absolviertAm = teil.absolviertAm;
+    if (teil.notiz !== undefined) neu.notiz = teil.notiz;
+    return ok({ ...p, dvl: neu });
+  });
 }
 
 export function pruefungPlanen(

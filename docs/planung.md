@@ -31,6 +31,8 @@ Nichts davon ist bisher übernommen; die Regeln in `rules.ts` (Dan 1–9) sind P
 
 ## Bruchtestplanung (neu)
 
+**Stand 2026-12-06 (Widerlegungsrunde):** Die PO enthält keine Kataloge von Stellungen/Techniken und keine Bezeichnungssyntax; erfinden ist verboten. Umgesetzt ist daher nur der prüfbare Kern: `src/logic/bruchtest.ts` (Mengenvorgaben Dan 1–3 mit Fundstelle, `pruefeBruchtests`; Bezeichnung = Freitext-Ansage). Der Bezeichnungs-Generator (Fuß vorne + Stellung + Seite + Technik) ist **zurückgestellt — Entscheidung Tobias**, ob er mit selbst gepflegter Nutzerliste gewünscht ist.
+
 Die App plant die Bruchtests einer Prüfung und **baut die Technik-Bezeichnungen selbst auf** — nicht als
 Freitext. Eingabe je Technik:
 
@@ -89,7 +91,11 @@ Die App liefert fertige 1-Schritt-Szenarien als Vorlagen mit; daraus entsteht da
   ins Repo legen; höchstens eigene Zusammenfassung mit Fundstelle. Die Fragen an die PO: Anzahl Szenarien je Dan,
   Pflicht/Wahl, Vorgaben zu Auslage/Seite, Fassung die gilt, Bonus (§ 2 Punkt 8), Bedeutung „DVL“.
 
-## Bonusnote (neu)
+## Bonuspunkte (vormals „Bonusnote“)
+
+**Stand 2026-12-06:** Die PO kennt keine Note, sondern Bonuspunkte (Zweiter Teil § 2 Nr. 8, S. 39–40), die in einer Prüfung eine einzelne Nein-Bewertung ausgleichen können; es gibt keinen Verfall. Umgesetzt: `src/logic/bonus.ts` (`bonusKatalog` nach Nr. 8e, `bonusAuswertung` mit Höchstrang-Regel je Gruppe, höchstens 5 Lehrgänge). `gesamtnote`/Verfall/Obergrenze-Hinweise entfallen. Offen: Poom-Schwelle (Poom nicht im Modell), `BonusEintrag` am Personen-/Prüfungsmodell.
+
+### Ursprünglicher Auftrag (überholt)
 
 Die App muss die Bonusnote **führen, überwachen und in die Wertung einrechnen** können.
 
