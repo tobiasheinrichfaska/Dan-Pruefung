@@ -2,6 +2,10 @@ import { useRef, useState, type ReactNode } from 'react';
 import { LockSettings } from 'local-vault';
 import { vault } from '../vault.ts';
 import {
+  brettBeschreibung,
+  brettstaerke,
+  geschlechtSetzen,
+  type Geschlecht,
   bezeichnungAufbauen,
   bruchtestText,
   katalogEintragAnlegen,
@@ -141,6 +145,20 @@ export function StammSeite({ k }: { k: Kontext }) {
           value={p.geburtsdatum ?? ''}
           onChange={(e) => k.anwenden(geburtsdatumSetzen(k.bestand, p.id, e.target.value || null))}
         />
+      </Zeile>
+      <Zeile label="Geschlecht (nur für die Brettstärke, optional)">
+        <select
+          value={p.geschlecht ?? ''}
+          onChange={(e) =>
+            k.anwenden(
+              geschlechtSetzen(k.bestand, p.id, (e.target.value || null) as Geschlecht | null),
+            )
+          }
+        >
+          <option value="">keine Angabe</option>
+          <option value="m">männlich</option>
+          <option value="w">weiblich</option>
+        </select>
       </Zeile>
       <Zeile label="Schwarzgurtlaufbahn begann mit">
         <select
@@ -357,6 +375,7 @@ export function BruchtestSeite({ k }: { k: Kontext }) {
     pr.art === 'dan' ? bruchtestAnforderung.find((a) => a.grad === pr.zielGrad) : undefined;
   const alter = p.geburtsdatum && pr.geplantAm ? alterAm(p.geburtsdatum, pr.geplantAm) : null;
   const pruefung = pr.art === 'dan' ? pruefeBruchtests(pr.zielGrad, pr.bruchtests, alter) : null;
+  const brett = brettstaerke(alter, p.geschlecht, pr.art === 'dan' ? pr.zielGrad : null);
   return (
     <section>
       <h2>{p.name}: Bruchtests</h2>
@@ -378,6 +397,11 @@ export function BruchtestSeite({ k }: { k: Kontext }) {
       )}
       {anf && anf.anzahl === null && (
         <p>Ab dem 4. Dan: Technik(en) mit erhöhtem Schwierigkeitsgrad nach eigener Wahl.</p>
+      )}
+      {brett ? (
+        <p>Brettstärke: {brettBeschreibung(brett)}</p>
+      ) : (
+        <p>Brettstärke: Für die Anzeige fehlen Geburtsdatum und Prüfungsdatum.</p>
       )}
       <ol>
         {pr.bruchtests.map((t, i) => (

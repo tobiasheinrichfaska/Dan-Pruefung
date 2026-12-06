@@ -1,4 +1,5 @@
 import type { Bruchtest } from './bruchtest.ts';
+import type { Geschlecht } from './brett.ts';
 import { leererKatalog, type Katalog, type Sprache } from './katalog.ts';
 
 /** Persisted shape. Pure data; no UI, no I/O. */
@@ -59,6 +60,8 @@ export interface Person {
   letzterDan: DanGrad | null;
   /** ISO-Datum; nur lokal im Vault gespeichert, nie im Repo (öffentliches Projekt) */
   geburtsdatum: string | null;
+  /** nur für die Brettstärke (PO Nr. 5b); lokal im Vault, null = keine Angabe */
+  geschlecht: Geschlecht | null;
   /** Mit welchem Grad begann die Schwarzgurtlaufbahn (PO Dritter Teil § 3 Nr. 6b, S. 49) */
   laufbahnbeginn: GradArt | null;
   dvl: DvlRecord;

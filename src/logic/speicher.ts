@@ -151,6 +151,7 @@ function person(x: unknown): Person | null {
     name,
     letzterDan: g,
     geburtsdatum: text(x.geburtsdatum),
+    geschlecht: x.geschlecht === 'm' || x.geschlecht === 'w' ? x.geschlecht : null,
     laufbahnbeginn: art(x.laufbahnbeginn),
     dvl,
     bonus: bonus(x.bonus),

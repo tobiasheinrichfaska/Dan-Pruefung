@@ -2,6 +2,7 @@ import type { Bestand, BonusAngaben, DvlRecord, Fach, GradArt, Person, Pruefung 
 import { rules } from './rules.ts';
 import { wahlProgramm } from './wahloptionen.ts';
 import { istStufe, type StufenArt } from './grade.ts';
+import type { Geschlecht } from './brett.ts';
 import { bonusKatalog } from './bonus.ts';
 import type { Bruchtest } from './bruchtest.ts';
 import {
@@ -41,6 +42,7 @@ export function personAnlegen(b: Bestand, id: string, name: string): Result<Best
     name: n,
     letzterDan: null,
     geburtsdatum: null,
+    geschlecht: null,
     laufbahnbeginn: null,
     dvl: { geplantAm: null, absolviertAm: null, notiz: '' },
     bonus: { lizenzIds: [], lehrgaenge: 0 },
@@ -282,4 +284,13 @@ export function katalogEintragEntfernen(
 export function spracheSetzen(b: Bestand, sprache: Sprache): Result<Bestand> {
   if (sprache !== 'de' && sprache !== 'ko') return fail('Unbekannte Sprache.');
   return ok({ ...b, sprache });
+}
+
+export function geschlechtSetzen(
+  b: Bestand,
+  personId: string,
+  g: Geschlecht | null,
+): Result<Bestand> {
+  if (g !== null && g !== 'm' && g !== 'w') return fail('Ungültige Angabe.');
+  return mitPerson(b, personId, (p) => ok({ ...p, geschlecht: g }));
 }
