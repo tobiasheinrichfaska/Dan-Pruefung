@@ -1,12 +1,15 @@
 import type { Bruchtest } from './bruchtest.ts';
 
 /** Persisted shape. Pure data; no UI, no I/O. */
+import type { StufenArt } from './grade.ts';
+
+/** Art einer Prüfung bzw. des Laufbahnbeginns (Kup-Prüfungen sind nicht Teil der Planung) */
 export type GradArt = 'dan' | 'poom';
 
 export interface DanGrad {
-  /** Poom (unter 15 Jahre) oder Dan; Poom nur 1..3 */
-  art: GradArt;
-  /** Dan 1..9, Poom 1..3 */
+  /** Kup, Poom (unter 15 Jahre) oder Dan */
+  art: StufenArt;
+  /** Kup 1..10, Poom 1..3, Dan 1..9 */
   grad: number;
   /** ISO date YYYY-MM-DD of the passed examination */
   datum: string;

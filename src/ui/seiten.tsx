@@ -27,6 +27,8 @@ import {
   sicherungLesen,
   type Bestand,
   type GradArt,
+  type StufenArt,
+  KUP_MAX,
   type Person,
   type Result,
 } from '../logic/index.ts';
@@ -86,7 +88,7 @@ export function PersonenSeite({ k }: { k: Kontext }) {
 
 export function StammSeite({ k }: { k: Kontext }) {
   const p = k.person;
-  const [art, setArt] = useState<GradArt>(p?.letzterDan?.art ?? 'dan');
+  const [art, setArt] = useState<StufenArt>(p?.letzterDan?.art ?? 'dan');
   const [grad, setGrad] = useState(String(p?.letzterDan?.grad ?? 1));
   const [datum, setDatum] = useState(p?.letzterDan?.datum ?? '');
   if (!p) return <OhnePerson />;
@@ -101,7 +103,8 @@ export function StammSeite({ k }: { k: Kontext }) {
       >
         <h3>Letzter Grad</h3>
         <Zeile label="Art">
-          <select value={art} onChange={(e) => setArt(e.target.value as GradArt)}>
+          <select value={art} onChange={(e) => setArt(e.target.value as StufenArt)}>
+            <option value="kup">Kup</option>
             <option value="dan">Dan</option>
             <option value="poom">Poom</option>
           </select>
@@ -110,7 +113,7 @@ export function StammSeite({ k }: { k: Kontext }) {
           <input
             type="number"
             min={1}
-            max={art === 'poom' ? rules.maxPoom : rules.maxDan}
+            max={art === 'kup' ? KUP_MAX : art === 'poom' ? rules.maxPoom : rules.maxDan}
             value={grad}
             onChange={(e) => setGrad(e.target.value)}
           />

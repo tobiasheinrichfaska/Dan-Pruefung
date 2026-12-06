@@ -36,7 +36,8 @@ function grad(x: unknown): DanGrad | null | 'fehler' {
   const datum = text(x.datum);
   if (typeof x.grad !== 'number' || datum === null) return 'fehler';
   // Älterer Stand ohne `art` war immer Dan.
-  return { art: art(x.art) ?? 'dan', grad: x.grad, datum };
+  const stufe = x.art === 'kup' ? 'kup' : (art(x.art) ?? 'dan');
+  return { art: stufe, grad: x.grad, datum };
 }
 
 function fach(x: unknown): Fach | null {

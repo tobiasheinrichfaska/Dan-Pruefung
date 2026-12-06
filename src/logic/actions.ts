@@ -1,5 +1,6 @@
 import type { Bestand, BonusAngaben, DvlRecord, Fach, GradArt, Person, Pruefung } from './model.ts';
 import { rules } from './rules.ts';
+import { istStufe, type StufenArt } from './grade.ts';
 import { bonusKatalog } from './bonus.ts';
 import type { Bruchtest } from './bruchtest.ts';
 
@@ -40,14 +41,16 @@ export function personAnlegen(b: Bestand, id: string, name: string): Result<Best
   return ok({ ...b, personen: [...b.personen, person] });
 }
 
+/** Setzt den letzten Grad (Kup, Poom oder Dan) mit Prüfungsdatum; Name historisch. */
 export function letztenDanSetzen(
   b: Bestand,
   personId: string,
   grad: number,
   datum: string,
-  art: GradArt = 'dan',
+  art: StufenArt = 'dan',
 ): Result<Bestand> {
-  if (!istGrad(grad, art)) return fail(gradFehler(art));
+  if (!istStufe({ art, grad }))
+    return fail(art === 'kup' ? 'Der Kup-Grad muss zwischen 1 und 10 liegen.' : gradFehler(art));
   if (!istDatum(datum)) return fail('Ungültiges Datum.');
   return mitPerson(b, personId, (p) => ok({ ...p, letzterDan: { art, grad, datum } }));
 }
