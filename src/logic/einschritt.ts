@@ -34,11 +34,11 @@ export interface Vorlage {
 }
 
 const QUELLE_TOBIAS =
-  'Angabe Tobias (Sitzung 2026-12-06), sinngemäß übernommen; Stufe angenommen, vor Einsatz prüfen';
+  'Landesdanprüfung 05.12.2026 (Angabe Tobias), sinngemäß übernommen; Stufe angenommen, vor Einsatz prüfen';
 
 /**
  * Ausgelieferte 1-Schritt-Vorlagen. Die PO nennt nur die Regeln, keine Szenarien; diese drei stammen aus
- * Angaben von Tobias (Wortlaut sinngemäß, Schreibweise der Techniknamen vereinheitlicht). Die Stufe ist
+ * der Landesdanprüfung 05.12.2026 (Angaben von Tobias) (Wortlaut sinngemäß, Schreibweise der Techniknamen vereinheitlicht). Die Stufe ist
  * angenommen (Start laut Entscheidung: 2. Dan) und im Programm überschreibbar. Nichts hinzuerfinden.
  */
 export const einSchrittVorlagen: readonly Vorlage[] = [
@@ -63,7 +63,7 @@ export const einSchrittVorlagen: readonly Vorlage[] = [
     id: 'es-002',
     name: 'Ausweichen zur Angriffsseite mit Drehung, Sewo Chagi, Pandae',
     grad: { art: 'dan', grad: 2 },
-    angriff: { bezeichnung: 'Angriff (nicht näher bezeichnet)' },
+    angriff: { bezeichnung: 'Faustangriff' },
     abwehr: {
       bezeichnung:
         'Ausweichen auf die Seite des Angriffs, 45 Grad nach hinten, mit etwas über 360 Grad Drehung, sodass der Körper in Jujum Soggi seitlich Richtung Angreifer steht',
