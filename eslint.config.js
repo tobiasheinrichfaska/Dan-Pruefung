@@ -66,6 +66,8 @@ export default defineConfig([
       'eslint.config.js',
       'tests/**/*.ts',
       'tools/**/*.ts',
+      'scripts/**/*.ts',
+      'src/build/**/*.ts',
       'src/**/*.test.ts',
     ],
     languageOptions: { globals: globals.node },

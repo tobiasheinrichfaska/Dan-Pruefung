@@ -22,22 +22,23 @@ Eigener Branch → `test` → `main` (siehe Workspace-CLAUDE.md). Nur Tobias bzw
 
 ## Project Directory
 
-| File/Folder                                                           | Purpose                                                                  |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `CLAUDE.md`                                                           | Projektdoku                                                              |
-| `docs/planung.md`                                                     | Aufträge, Quellenlage DTU-PO, Bruchtest-/Bonus-Konzept, Veröffentlichung |
-| `docs/data-model.html`                                                | Datenmodell-Referenz (bei Modelländerung neu erzeugen)                   |
-| `FEATURES_REQUIRED.md`                                                | Kritische Nutzerpfade                                                    |
-| `manual_tests/`                                                       | Anleitungen für menschliche Tester                                       |
-| `src/logic/model.ts`                                                  | Datentypen (Bestand, Person, Prüfung, Fach)                              |
-| `src/logic/rules.ts`                                                  | Regeln als Daten (bisher Platzhalter außer max. 5 Prüfungsfächer)        |
-| `src/logic/actions.ts`                                                | Reine Zustandsübergänge mit `Result`                                     |
-| `src/ui/`                                                             | Oberfläche (noch leer)                                                   |
-| `src/main.tsx`                                                        | Einstieg (Platzhalter)                                                   |
-| `tests/`                                                              | Vitest-Tests der Logik                                                   |
-| `.github/workflows/tests.yml`                                         | Check „Tests“ (typecheck, lint, format, test, build)                     |
-| `package.json`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js` | Build/Tooling (wie Zeiterfassung)                                        |
-| `LICENSE`, `LICENSE_COMMERCIAL.md`, `CONTRIBUTING.md`                 | AGPLv3 + kommerziell                                                     |
+| File/Folder                                                           | Purpose                                                                                               |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `CLAUDE.md`                                                           | Projektdoku                                                                                           |
+| `docs/planung.md`                                                     | Aufträge, Quellenlage DTU-PO, Bruchtest-/Bonus-Konzept, Veröffentlichung                              |
+| `docs/data-model.html`                                                | Datenmodell-Referenz (bei Modelländerung neu erzeugen)                                                |
+| `FEATURES_REQUIRED.md`                                                | Kritische Nutzerpfade                                                                                 |
+| `manual_tests/`                                                       | Anleitungen für menschliche Tester                                                                    |
+| `src/logic/model.ts`                                                  | Datentypen (Bestand, Person, Prüfung, Fach)                                                           |
+| `src/logic/rules.ts`                                                  | Regeln als Daten (bisher Platzhalter außer max. 5 Prüfungsfächer)                                     |
+| `src/logic/actions.ts`                                                | Reine Zustandsübergänge mit `Result`                                                                  |
+| `src/ui/`                                                             | Oberfläche (noch leer)                                                                                |
+| `src/main.tsx`                                                        | Einstieg (Platzhalter)                                                                                |
+| `tests/`                                                              | Vitest-Tests der Logik                                                                                |
+| `.github/workflows/tests.yml`                                         | Check „Tests“, danach Veröffentlichen: Push auf `main` → Zone `live`, Push auf `test` → Zone `test`   |
+| `scripts/veroeffentlichen.ts`, `src/build/veroeffentlichen.ts`        | Upload von `dist/index.html` in eine bunny-Storage-Zone + Rücklesen (Muster aus `englisch`, getestet) |
+| `package.json`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js` | Build/Tooling (wie Zeiterfassung)                                                                     |
+| `LICENSE`, `LICENSE_COMMERCIAL.md`, `CONTRIBUTING.md`                 | AGPLv3 + kommerziell                                                                                  |
 
 ## Data Model
 
@@ -55,7 +56,7 @@ Eigener Branch → `test` → `main` (siehe Workspace-CLAUDE.md). Nur Tobias bzw
 - DVL-Felder sind ein Platzhalter (Bedeutung aus PO klären).
 - Bruchtestplanung und Bonusnote nur geplant, noch nicht im Modell.
 - Keine Oberfläche, keine Speicherung, keine Sicherungsdatei.
-- Veröffentlichung auf bunny nicht eingerichtet (Eintrag in `Freigabe/apps.json` fehlt, nur am PC).
+- Veröffentlichung: Ablauf steht (kein Freigabe-Projekt, sondern GitHub-Actions-Umgebungen `live`/`test`), läuft aber erst, wenn je Umgebung die Variablen `BUNNY_ZONE`, `BUNNY_ADRESSE` und das Secret `BUNNY_STORAGE_PASSWORT` gesetzt sind (Zonen im privaten bunny-Konto; Passwort nur im eigenen Terminal setzen). Bis dahin endet der Job „Veröffentlichen“ rot.
 - `npm install` meldet zwei `prepare`-Skripte (local-vault, rad-navi, eigene Repos) ohne `allowScripts`-Freigabe.
 
 _Last updated: 2026-12-06_

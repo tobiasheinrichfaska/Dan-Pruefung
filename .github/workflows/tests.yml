@@ -1,9 +1,21 @@
+# Every push to main or test and every pull request: typecheck, lint, format, unit tests, build.
+# After all checks a push to main publishes to the live area (environment `live`), a push to test to
+# the test area (environment `test`). No manual approval step: the push itself is the release.
 name: Tests
 
 on:
   push:
     branches: [main, test]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  # a newer push to a branch must never cut off a publication that is running
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
@@ -21,3 +33,58 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+
+  # This job builds without any secret ...
+  paket:
+    name: Paket zum Veröffentlichen
+    needs: tests
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/test')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: dist
+          retention-days: 3
+          if-no-files-found: error
+
+  # ... and this one holds the password of one storage zone and runs only our own script, no dependencies.
+  veroeffentlichen:
+    name: Veröffentlichen
+    needs: paket
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ github.ref_name == 'main' && 'live' || 'test' }}
+    concurrency:
+      group: veroeffentlichen-${{ github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            src/build
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: app
+          path: paket
+      - name: Hochladen und nachlesen
+        env:
+          BUNNY_ZONE: ${{ vars.BUNNY_ZONE }}
+          BUNNY_ADRESSE: ${{ vars.BUNNY_ADRESSE }}
+          BUNNY_STORAGE_PASSWORT: ${{ secrets.BUNNY_STORAGE_PASSWORT }}
+        run: node scripts/veroeffentlichen.ts paket

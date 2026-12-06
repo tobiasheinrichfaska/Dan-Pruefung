@@ -63,12 +63,13 @@ Die App muss die Bonusnote **führen, überwachen und in die Wertung einrechnen*
 
 ## Veröffentlichung (vorbereiten)
 
-Muster wie die anderen öffentlichen Apps: GitHub-Check „Tests“ (`.github/workflows/tests.yml`, vorhanden),
-Branchregel eigener Branch → `test` → `main`. Auslieferung an den privaten bunny-Server über das Repo
-`private/Freigabe` (`apps.json`, Job `bauen` ohne Secret, Job `hochladen` ohne App-Code). **Offen, nur am PC:**
-Eintrag in `Freigabe/apps.json`, Speicherzone/Pull-Zone und Schlüssel im privaten bunny-Konto — Tobias entscheidet,
-ob Veröffentlichung nur auf Handstart oder automatisch bei grünem `main` laufen soll (bisher ist bei Freigabe
-der manuelle „Run workflow“ die Freigabe).
+**Entscheidung Tobias 2026-12-06:** kein Freigabe-Projekt, sondern ein automatischer Ablauf in GitHub und
+bunny: Push auf `main` veröffentlicht nach `main` (Umgebung `live`), Push auf `test` nach `test` (Umgebung
+`test`). Umgesetzt in `.github/workflows/tests.yml` nach dem Muster des Repos `englisch`: erst Check „Tests“,
+dann Job `paket` (baut ohne Secret), dann Job `veroeffentlichen` (hält nur das Storage-Passwort der Zone,
+führt nur `scripts/veroeffentlichen.ts` aus, ohne Abhängigkeiten; lädt nur Geändertes hoch, liest zurück).
+**Offen (privates bunny-Konto, Passwort nur im eigenen Terminal):** zwei Storage-Zonen + Pull-Zonen anlegen und
+je Umgebung `BUNNY_ZONE`, `BUNNY_ADRESSE` (Variablen) und `BUNNY_STORAGE_PASSWORT` (Secret) setzen.
 
 ## Reihenfolge für die Cloud
 
