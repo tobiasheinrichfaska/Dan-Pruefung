@@ -54,7 +54,7 @@ Eigener Branch → `test` → `main` (siehe Workspace-CLAUDE.md). Nur Tobias bzw
 ## Known Limitations
 
 - PO 2024 (Stand 12.09.2026) nur teilweise umgesetzt: Dan-Programm-Kennzahlen und Bonusregel stehen als Daten; die Wahloptionen im Wortlaut, Mindestalter-Prüfung (Geburtsdatum fehlt im Modell) und Bonus-Berechnung fehlen noch. Gültigkeit der Fassung vor Einsatz auf dtu.de gegenprüfen.
-- DVL-Felder sind ein Platzhalter (Bedeutung aus PO klären).
+- DVL = Danvorbereitungslehrgang; Felder (`geplantAm`, `absolviertAm`, `notiz`) bewusst schlicht, die PO macht keine weiteren Vorgaben dazu.
 - Bruchtestplanung und Bonusnote nur geplant, noch nicht im Modell.
 - Keine Oberfläche, keine Speicherung, keine Sicherungsdatei.
 - Veröffentlichung: Ablauf steht (kein Freigabe-Projekt, sondern GitHub-Actions-Umgebungen `live`/`test`), läuft aber erst, wenn je Umgebung die Variablen `BUNNY_ZONE`, `BUNNY_ADRESSE` und das Secret `BUNNY_STORAGE_PASSWORT` gesetzt sind (Zonen im privaten bunny-Konto; Passwort nur im eigenen Terminal setzen). Bis dahin endet der Job „Veröffentlichen“ rot.

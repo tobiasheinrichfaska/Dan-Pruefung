@@ -6,7 +6,11 @@ export interface DanGrad {
   datum: string;
 }
 
-/** Planning/record for the DVL — exact meaning to be confirmed against the Prüfungsordnung. */
+/**
+ * DVL = Danvorbereitungslehrgang (Angabe Tobias 2026-12-06). Die PO 2024 (Stand 12.09.2026) erwähnt den
+ * Vorbereitungslehrgang nur in Erster Teil § 1 Nr. 3a und Dritter Teil § 3 (Anmeldung/Einverständnis),
+ * macht aber keine Teilnahmepflicht o. ä. daraus — Felder bleiben daher schlicht.
+ */
 export interface DvlRecord {
   geplantAm: string | null;
   absolviertAm: string | null;
