@@ -24,7 +24,7 @@
 1. „Prüfung“ → „1-Schritt“: mehrere Übungen mit Angriff, Abwehr und bis zu 3 Gegentechniken anlegen (Freitext oder aus der Liste).
 2. Mit „Hoch“/„Runter“ umsortieren, mit „Entfernen“ löschen.
 
-**Erwartet:** Unter 8 verschiedenen Übungen meldet die Seite, wie viele fehlen; ab 8 steht „Mengenvorgaben erfüllt“. Eine vierte Gegentechnik ist nicht möglich. Es sind keine Vorlagen mitgeliefert (Hinweis auf der Seite).
+**Erwartet:** Unter 8 verschiedenen Übungen meldet die Seite, wie viele fehlen; ab 8 steht „Mengenvorgaben erfüllt“. Eine vierte Gegentechnik ist nicht möglich. Drei Vorlagen werden angeboten (Stufe 2. Dan, änderbar); „Übernehmen“ legt eine Kopie als Übung an.
 
 ## MT-16: Rückmelde-Link
 

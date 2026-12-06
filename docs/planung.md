@@ -143,7 +143,7 @@ je Umgebung `BUNNY_ZONE`, `BUNNY_ADRESSE` (Variablen) und `BUNNY_STORAGE_PASSWOR
 - Poom n steht in der Gradfolge auf Rang von Dan n; Wahloptionen für Poom nutzen das Programm Dan 1–3.
 - Koreanische Wörter im Generator („oen“/„oreun“ für links/rechts) sind eine Annahme und per Liste korrigierbar.
 - Eine Liste (Stellungen/Techniken) gilt für den ganzen Bestand; Bruchtests gleicher Technik gelten als Duplikat.
-- 1-Schritt-Vorlagen sind leer ausgeliefert (keine bestätigte Quelle, keine erfundenen Szenarien); Mechanik (Vorschläge passend/höher/niedriger, Überschreibung, Rückmeldung) ist getestet.
+- 1-Schritt-Vorlagen: 3 Szenarien (`es-001`–`es-003`) aus Angaben von Tobias, sinngemäß übernommen, Techniknamen vereinheitlicht, Stufe 2. Dan angenommen; sonst nichts erfunden. Mechanik (Vorschläge passend/höher/niedriger, Überschreibung, Rückmeldung) ist getestet.
 - Die Adresse kommt als **Repository-Variable** `RUECKMELDE_ADRESSE` (nicht Umgebungs-Variable), weil der Paket-Job ohne Umgebung baut; sie wird als `VITE_RUECKMELDE_ADRESSE` eingebaut. Ohne Variable oder ohne geänderte Zuordnung erscheint kein Link.
 
 ## Reihenfolge für die Cloud

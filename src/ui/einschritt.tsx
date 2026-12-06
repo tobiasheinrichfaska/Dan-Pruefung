@@ -178,10 +178,7 @@ function VorlagenBereich({ k, ziel }: { k: Kontext; ziel: Stufe }) {
     <section>
       <h3>Vorlagen</h3>
       {einSchrittVorlagen.length === 0 ? (
-        <p>
-          Es sind noch keine Vorlagen mitgeliefert (es gibt keine bestätigte Quelle für feste
-          Szenarien). Die Übungen legen Sie unten selbst an.
-        </p>
+        <p>Es sind keine Vorlagen mitgeliefert. Die Übungen legen Sie unten selbst an.</p>
       ) : (
         <>
           <h4>Passend zur Stufe {gradName(ziel)}</h4>

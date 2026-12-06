@@ -33,12 +33,60 @@ export interface Vorlage {
   quelle: string;
 }
 
+const QUELLE_TOBIAS =
+  'Angabe Tobias (Sitzung 2026-12-06), sinngemäß übernommen; Stufe angenommen, vor Einsatz prüfen';
+
 /**
- * Ausgelieferte 1-Schritt-Vorlagen. Bewusst leer: Es gibt keine bestätigte Quelle für konkrete Szenarien
- * (die PO nennt nur die Regeln), und Techniken werden nicht erfunden. Start laut Entscheidung Tobias mit
- * dem 2. Dan; weitere Stufen sind nur zusätzliche Daten. Der Nutzer legt eigene Übungen an.
+ * Ausgelieferte 1-Schritt-Vorlagen. Die PO nennt nur die Regeln, keine Szenarien; diese drei stammen aus
+ * Angaben von Tobias (Wortlaut sinngemäß, Schreibweise der Techniknamen vereinheitlicht). Die Stufe ist
+ * angenommen (Start laut Entscheidung: 2. Dan) und im Programm überschreibbar. Nichts hinzuerfinden.
  */
-export const einSchrittVorlagen: readonly Vorlage[] = [];
+export const einSchrittVorlagen: readonly Vorlage[] = [
+  {
+    id: 'es-001',
+    name: 'Außenschritt, Batangson Makki, Doppelfaust, Yop Chagi',
+    grad: { art: 'dan', grad: 2 },
+    angriff: { bezeichnung: 'Faustangriff' },
+    abwehr: {
+      bezeichnung:
+        'Schritt nach außen auf die Seite der angreifenden Faust, Batangson Makki, Doppelfaust',
+    },
+    konter: [
+      {
+        bezeichnung:
+          'Zuvor steppender Fuß setzt nach hinten, neuer vorderer Fuß: Yop Chagi, Absetzen in Kampfstellung',
+      },
+    ],
+    quelle: QUELLE_TOBIAS,
+  },
+  {
+    id: 'es-002',
+    name: 'Ausweichen zur Angriffsseite mit Drehung, Sewo Chagi, Pandae',
+    grad: { art: 'dan', grad: 2 },
+    angriff: { bezeichnung: 'Angriff (nicht näher bezeichnet)' },
+    abwehr: {
+      bezeichnung:
+        'Ausweichen auf die Seite des Angriffs, 45 Grad nach hinten, mit etwas über 360 Grad Drehung, sodass der Körper in Jujum Soggi seitlich Richtung Angreifer steht',
+    },
+    konter: [
+      { bezeichnung: 'Hinteres Bein: Sewo Chagi' },
+      { bezeichnung: 'Anderes Bein setzt mit Pandae nach' },
+    ],
+    quelle: QUELLE_TOBIAS,
+  },
+  {
+    id: 'es-003',
+    name: 'Faustangriff, Sewo Chagi, Dollyo Chagi zum Kopf',
+    grad: { art: 'dan', grad: 2 },
+    angriff: { bezeichnung: 'Faustangriff' },
+    abwehr: {
+      bezeichnung:
+        'Gleichseitiges Bein setzt zurück, diagonales Bein: Sewo Chagi gegen den Angriff, dann oben halten',
+    },
+    konter: [{ bezeichnung: 'Dollyo Chagi zum Kopf, Absetzen in Kampfstellung' }],
+    quelle: QUELLE_TOBIAS,
+  },
+];
 
 export const einSchrittRegel = {
   /** „mind. 8 versch. Übungen“ (Programme Kup 4 bis Dan 5, Wahloption 1) */

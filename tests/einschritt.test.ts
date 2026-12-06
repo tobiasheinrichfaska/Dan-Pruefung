@@ -1,6 +1,8 @@
 import {
   bestandLesen,
   bestandSchreiben,
+  einSchrittVorlagen,
+  istUebungGueltig,
   leererBestand,
   personAnlegen,
   pruefeEinSchritt,
@@ -150,5 +152,32 @@ describe('Speichern', () => {
     const j = JSON.parse(bestandSchreiben(unwrap(uebungHinzufuegen(basis(), 'p1', u('1')))));
     j.personen[0].pruefung.einSchritt[0].angriff = 5;
     expect(bestandLesen(JSON.stringify(j)).ok).toBe(false);
+  });
+});
+
+describe('ausgelieferte Vorlagen', () => {
+  it('sind gültig, eindeutig und mit Quelle', () => {
+    const ids = einSchrittVorlagen.map((v) => v.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.length).toBeGreaterThan(0);
+    for (const v of einSchrittVorlagen) {
+      expect(v.quelle).not.toBe('');
+      expect(
+        istUebungGueltig({
+          id: v.id,
+          name: v.name,
+          angriff: v.angriff,
+          abwehr: v.abwehr,
+          konter: v.konter,
+        }),
+      ).toBe(true);
+    }
+  });
+
+  it('lassen sich übernehmen', () => {
+    const v = einSchrittVorlagen[0];
+    expect(v).toBeDefined();
+    const b = unwrap(uebungAusVorlage(basis(), 'p1', 'u1', v?.id ?? ''));
+    expect(b.personen[0]?.pruefung?.einSchritt).toHaveLength(1);
   });
 });
