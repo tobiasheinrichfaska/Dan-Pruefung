@@ -1,116 +1,102 @@
-import { useEffect, useRef, useState } from 'react';
-import { VaultGate, LockSettings } from 'local-vault';
+import { useEffect, useMemo, useState } from 'react';
+import { VaultGate } from 'local-vault';
+import { WheelNav, areaNode, distributor, type PageTable } from 'rad-navi';
 import { vault } from '../vault.ts';
 import {
   bestandLaden,
   bestandSpeichern,
   leererBestand,
-  personAnlegen,
-  sicherungDateiname,
-  sicherungErstellen,
-  sicherungLesen,
   type Bestand,
   type Result,
 } from '../logic/index.ts';
+import {
+  DvlSeite,
+  FaecherSeite,
+  PersonenSeite,
+  PruefungSeite,
+  SicherungSeite,
+  StammSeite,
+  type Kontext,
+} from './seiten.tsx';
 
-const neueId = (): string => crypto.randomUUID();
+const pages: PageTable = {
+  personen: { name: 'Personen' },
+  stamm: { name: 'Stammdaten' },
+  dvl: { name: 'DVL' },
+  pruefung: { name: 'Prüfung' },
+  faecher: { name: 'Fächer' },
+  bruchtest: { name: 'Bruchtests', planned: true },
+  bonus: { name: 'Bonuspunkte', planned: true },
+  sicherung: { name: 'Sicherung' },
+};
+
+const tree = distributor('wurzel', 'Dan-Prüfung', [
+  areaNode(pages, 'personen-bereich', 'Personen', ['personen']),
+  areaNode(pages, 'person-bereich', 'Person', ['stamm', 'dvl']),
+  areaNode(pages, 'pruefung-bereich', 'Prüfung', ['pruefung', 'faecher', 'bruchtest', 'bonus']),
+  areaNode(pages, 'sicherung-bereich', 'Sicherung', ['sicherung']),
+]);
 
 function Hauptseite() {
-  const [bestand, setBestand] = useState<Bestand>(() => {
-    const r = bestandLaden(vault);
-    return r.ok ? r.value : leererBestand();
-  });
-  const [ladefehler] = useState<string | null>(() => {
-    const r = bestandLaden(vault);
-    return r.ok ? null : r.error;
-  });
-  const [name, setName] = useState('');
-  const [meldung, setMeldung] = useState<string | null>(ladefehler);
-  const datei = useRef<HTMLInputElement>(null);
+  const [start] = useState(() => bestandLaden(vault));
+  const [bestand, setBestand] = useState<Bestand>(start.ok ? start.value : leererBestand());
+  const [meldung, setMeldung] = useState<string | null>(start.ok ? null : start.error);
+  const [gewaehlt, setGewaehlt] = useState<string | null>(null);
 
   useEffect(() => vault.onError((m) => setMeldung(`Speichern fehlgeschlagen: ${m}`)), []);
 
-  const anwenden = (r: Result<Bestand>) => {
-    if (!r.ok) return setMeldung(r.error);
-    const s = bestandSpeichern(vault, r.value);
-    if (!s.ok) return setMeldung(s.error);
-    setBestand(r.value);
-    setMeldung(null);
-  };
+  const person = bestand.personen.find((p) => p.id === gewaehlt) ?? null;
 
-  const exportieren = () => {
-    const jetzt = new Date();
-    const blob = new Blob([sicherungErstellen(bestand, jetzt)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = sicherungDateiname(jetzt);
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
+  const k: Kontext = useMemo(
+    () => ({
+      bestand,
+      person,
+      waehlen: setGewaehlt,
+      meldung: setMeldung,
+      anwenden: (r: Result<Bestand>) => {
+        if (!r.ok) {
+          setMeldung(r.error);
+          return false;
+        }
+        const s = bestandSpeichern(vault, r.value);
+        if (!s.ok) {
+          setMeldung(s.error);
+          return false;
+        }
+        setBestand(r.value);
+        setMeldung(null);
+        return true;
+      },
+    }),
+    [bestand, person],
+  );
 
-  const importieren = async (f: File | undefined) => {
-    if (!f) return;
-    const r = sicherungLesen(await f.text());
-    if (!r.ok) return setMeldung(r.error);
-    if (!window.confirm('Der aktuelle Bestand wird durch die Sicherung ersetzt. Fortfahren?'))
-      return;
-    anwenden(r);
+  const seite = (id: string) => {
+    switch (id) {
+      case 'personen':
+        return <PersonenSeite k={k} />;
+      case 'stamm':
+        return <StammSeite key={person?.id} k={k} />;
+      case 'dvl':
+        return <DvlSeite key={person?.id} k={k} />;
+      case 'pruefung':
+        return <PruefungSeite key={person?.id} k={k} />;
+      case 'faecher':
+        return <FaecherSeite key={person?.id} k={k} />;
+      case 'sicherung':
+        return <SicherungSeite k={k} />;
+      default:
+        return undefined;
+    }
   };
 
   return (
-    <main
-      style={{ maxWidth: 640, margin: '2rem auto', padding: '0 1rem', fontFamily: 'system-ui' }}
-    >
-      <h1>Dan-Prüfung</h1>
-      {meldung && (
-        <p role="alert" style={{ color: '#b00020' }}>
-          {meldung}
-        </p>
-      )}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const r = personAnlegen(bestand, neueId(), name);
-          anwenden(r);
-          if (r.ok) setName('');
-        }}
-      >
-        <label>
-          Name der Person <input value={name} onChange={(e) => setName(e.target.value)} />
-        </label>{' '}
-        <button type="submit">Person anlegen</button>
-      </form>
-      <ul>
-        {bestand.personen.map((p) => (
-          <li key={p.id}>{p.name}</li>
-        ))}
-      </ul>
-      <p>
-        <button type="button" onClick={exportieren}>
-          Sicherung speichern
-        </button>{' '}
-        <button type="button" onClick={() => datei.current?.click()}>
-          Sicherung laden
-        </button>
-        <input
-          ref={datei}
-          type="file"
-          accept="application/json,.json"
-          hidden
-          onChange={(e) => {
-            void importieren(e.target.files?.[0]);
-            e.target.value = '';
-          }}
-        />
-      </p>
-      <details>
-        <summary>App-Sperre</summary>
-        <LockSettings vault={vault} />
-      </details>
-      <p style={{ fontSize: '.85rem', color: '#555' }}>
-        Alle Daten bleiben verschlüsselt auf diesem Gerät. Es werden keine Daten übertragen.
-      </p>
-    </main>
+    <WheelNav
+      tree={tree}
+      pages={pages}
+      pageFor={seite}
+      status={meldung ?? (person ? `Person: ${person.name}` : undefined)}
+    />
   );
 }
 

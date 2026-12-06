@@ -1,0 +1,322 @@
+import { useRef, useState, type ReactNode } from 'react';
+import { LockSettings } from 'local-vault';
+import { vault } from '../vault.ts';
+import {
+  alterPruefen,
+  dvlSetzen,
+  fachAnlegen,
+  fruehesterTermin,
+  geburtsdatumSetzen,
+  laufbahnbeginnSetzen,
+  letztenDanSetzen,
+  personAnlegen,
+  pruefungPlanen,
+  pruefungsfachSetzen,
+  rules,
+  sicherungDateiname,
+  sicherungErstellen,
+  sicherungLesen,
+  type Bestand,
+  type GradArt,
+  type Person,
+  type Result,
+} from '../logic/index.ts';
+
+export interface Kontext {
+  bestand: Bestand;
+  person: Person | null;
+  waehlen: (id: string | null) => void;
+  /** wendet das Ergebnis einer Aktion an und speichert; `true`, wenn es geklappt hat */
+  anwenden: (r: Result<Bestand>) => boolean;
+  meldung: (text: string) => void;
+}
+
+const neueId = (): string => crypto.randomUUID();
+const Zeile = ({ label, children }: { label: string; children: ReactNode }) => (
+  <p>
+    <label>
+      {label} {children}
+    </label>
+  </p>
+);
+const OhnePerson = () => <p>Bitte zuerst im Bereich „Personen“ eine Person wählen.</p>;
+
+export function PersonenSeite({ k }: { k: Kontext }) {
+  const [name, setName] = useState('');
+  return (
+    <section>
+      <h2>Personen</h2>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (k.anwenden(personAnlegen(k.bestand, neueId(), name))) setName('');
+        }}
+      >
+        <Zeile label="Name">
+          <input value={name} onChange={(e) => setName(e.target.value)} />
+        </Zeile>
+        <button type="submit">Person anlegen</button>
+      </form>
+      <ul>
+        {k.bestand.personen.map((p) => (
+          <li key={p.id}>
+            <button
+              type="button"
+              aria-pressed={k.person?.id === p.id}
+              onClick={() => k.waehlen(p.id)}
+            >
+              {k.person?.id === p.id ? '● ' : ''}
+              {p.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function StammSeite({ k }: { k: Kontext }) {
+  const p = k.person;
+  const [art, setArt] = useState<GradArt>(p?.letzterDan?.art ?? 'dan');
+  const [grad, setGrad] = useState(String(p?.letzterDan?.grad ?? 1));
+  const [datum, setDatum] = useState(p?.letzterDan?.datum ?? '');
+  if (!p) return <OhnePerson />;
+  return (
+    <section>
+      <h2>{p.name}: Stammdaten</h2>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          k.anwenden(letztenDanSetzen(k.bestand, p.id, Number(grad), datum, art));
+        }}
+      >
+        <h3>Letzter Grad</h3>
+        <Zeile label="Art">
+          <select value={art} onChange={(e) => setArt(e.target.value as GradArt)}>
+            <option value="dan">Dan</option>
+            <option value="poom">Poom</option>
+          </select>
+        </Zeile>
+        <Zeile label="Grad">
+          <input
+            type="number"
+            min={1}
+            max={art === 'poom' ? rules.maxPoom : rules.maxDan}
+            value={grad}
+            onChange={(e) => setGrad(e.target.value)}
+          />
+        </Zeile>
+        <Zeile label="Datum der Prüfung">
+          <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} />
+        </Zeile>
+        <button type="submit">Speichern</button>
+      </form>
+      <h3>Alter</h3>
+      <Zeile label="Geburtsdatum">
+        <input
+          type="date"
+          value={p.geburtsdatum ?? ''}
+          onChange={(e) => k.anwenden(geburtsdatumSetzen(k.bestand, p.id, e.target.value || null))}
+        />
+      </Zeile>
+      <Zeile label="Schwarzgurtlaufbahn begann mit">
+        <select
+          value={p.laufbahnbeginn ?? ''}
+          onChange={(e) =>
+            k.anwenden(
+              laufbahnbeginnSetzen(k.bestand, p.id, (e.target.value || null) as GradArt | null),
+            )
+          }
+        >
+          <option value="">unbekannt</option>
+          <option value="dan">Dangrad</option>
+          <option value="poom">Poomgrad</option>
+        </select>
+      </Zeile>
+      <small>Das Geburtsdatum bleibt verschlüsselt auf diesem Gerät.</small>
+    </section>
+  );
+}
+
+export function DvlSeite({ k }: { k: Kontext }) {
+  const p = k.person;
+  if (!p) return <OhnePerson />;
+  const set = (teil: Parameters<typeof dvlSetzen>[2]) =>
+    k.anwenden(dvlSetzen(k.bestand, p.id, teil));
+  return (
+    <section>
+      <h2>{p.name}: Danvorbereitungslehrgang</h2>
+      <Zeile label="Geplant am">
+        <input
+          type="date"
+          value={p.dvl.geplantAm ?? ''}
+          onChange={(e) => set({ geplantAm: e.target.value || null })}
+        />
+      </Zeile>
+      <Zeile label="Absolviert am">
+        <input
+          type="date"
+          value={p.dvl.absolviertAm ?? ''}
+          onChange={(e) => set({ absolviertAm: e.target.value || null })}
+        />
+      </Zeile>
+      <Zeile label="Notiz">
+        <input value={p.dvl.notiz} onChange={(e) => set({ notiz: e.target.value })} />
+      </Zeile>
+    </section>
+  );
+}
+
+export function PruefungSeite({ k }: { k: Kontext }) {
+  const p = k.person;
+  const [art, setArt] = useState<GradArt>(p?.pruefung?.art ?? 'dan');
+  const [ziel, setZiel] = useState(String(p?.pruefung?.zielGrad ?? 1));
+  const [datum, setDatum] = useState(p?.pruefung?.geplantAm ?? '');
+  if (!p) return <OhnePerson />;
+  const pr = p.pruefung;
+  const frueh =
+    pr && pr.art === 'dan' && p.letzterDan
+      ? fruehesterTermin(p.letzterDan.datum, pr.zielGrad)
+      : null;
+  const alter = pr ? alterPruefen(p, pr.art, pr.zielGrad, pr.geplantAm) : null;
+  return (
+    <section>
+      <h2>{p.name}: Geplante Prüfung</h2>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          k.anwenden(
+            pruefungPlanen(k.bestand, p.id, pr?.id ?? neueId(), Number(ziel), datum || null, art),
+          );
+        }}
+      >
+        <Zeile label="Art">
+          <select value={art} onChange={(e) => setArt(e.target.value as GradArt)}>
+            <option value="dan">Dan</option>
+            <option value="poom">Poom</option>
+          </select>
+        </Zeile>
+        <Zeile label="Zielgrad">
+          <input
+            type="number"
+            min={1}
+            max={art === 'poom' ? rules.maxPoom : rules.maxDan}
+            value={ziel}
+            onChange={(e) => setZiel(e.target.value)}
+          />
+        </Zeile>
+        <Zeile label="Prüfungsdatum">
+          <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} />
+        </Zeile>
+        <button type="submit">Prüfung planen</button>
+      </form>
+      {pr && (
+        <ul>
+          {frueh && <li>Frühester Termin nach Vorbereitungszeit: {frueh}</li>}
+          {frueh && pr.geplantAm && pr.geplantAm < frueh && (
+            <li role="alert">Das geplante Datum liegt vor dem frühesten Termin.</li>
+          )}
+          {alter?.ok === false && <li role="alert">{alter.grund}</li>}
+          {alter?.ok === 'unbekannt' && (
+            <li>Altersprüfung nicht möglich, es fehlt: {alter.fehlt.join(', ')}.</li>
+          )}
+          {alter?.ok === true && <li>Alter passt.</li>}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+export function FaecherSeite({ k }: { k: Kontext }) {
+  const p = k.person;
+  const [name, setName] = useState('');
+  if (!p) return <OhnePerson />;
+  if (!p.pruefung) return <p>Bitte zuerst eine Prüfung planen.</p>;
+  const faecher = p.pruefung.faecher;
+  const anzahl = faecher.filter((f) => f.pruefungsfach).length;
+  return (
+    <section>
+      <h2>{p.name}: Fächer</h2>
+      <p>
+        Prüfungsfächer: {anzahl} von höchstens {rules.maxPruefungsfaecher}
+      </p>
+      <ul>
+        {faecher.map((f) => (
+          <li key={f.id}>
+            <label>
+              <input
+                type="checkbox"
+                checked={f.pruefungsfach}
+                onChange={(e) =>
+                  k.anwenden(pruefungsfachSetzen(k.bestand, p.id, f.id, e.target.checked))
+                }
+              />{' '}
+              {f.name}
+            </label>
+          </li>
+        ))}
+      </ul>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (k.anwenden(fachAnlegen(k.bestand, p.id, neueId(), name))) setName('');
+        }}
+      >
+        <Zeile label="Neues Fach">
+          <input value={name} onChange={(e) => setName(e.target.value)} />
+        </Zeile>
+        <button type="submit">Fach anlegen</button>
+      </form>
+    </section>
+  );
+}
+
+export function SicherungSeite({ k }: { k: Kontext }) {
+  const datei = useRef<HTMLInputElement>(null);
+  const exportieren = () => {
+    const jetzt = new Date();
+    const blob = new Blob([sicherungErstellen(k.bestand, jetzt)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = sicherungDateiname(jetzt);
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  const importieren = async (f: File | undefined) => {
+    if (!f) return;
+    const r = sicherungLesen(await f.text());
+    if (!r.ok) return k.meldung(r.error);
+    if (!window.confirm('Der aktuelle Bestand wird durch die Sicherung ersetzt. Fortfahren?'))
+      return;
+    if (k.anwenden(r)) k.waehlen(null);
+  };
+  return (
+    <section>
+      <h2>Sicherung und Sperre</h2>
+      <p>
+        <button type="button" onClick={exportieren}>
+          Sicherung speichern
+        </button>{' '}
+        <button type="button" onClick={() => datei.current?.click()}>
+          Sicherung laden
+        </button>
+        <input
+          ref={datei}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            void importieren(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+      </p>
+      <LockSettings vault={vault} />
+      <p>
+        <small>
+          Alle Daten bleiben verschlüsselt auf diesem Gerät. Es werden keine Daten übertragen.
+        </small>
+      </p>
+    </section>
+  );
+}
