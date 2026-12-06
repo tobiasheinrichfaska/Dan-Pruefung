@@ -10,3 +10,4 @@ export * from './grade.ts';
 export * from './wahloptionen.ts';
 export * from './katalog.ts';
 export * from './brett.ts';
+export * from './einschritt.ts';

@@ -11,6 +11,8 @@ import type {
 import { leererBestand } from './model.ts';
 import type { Result } from './actions.ts';
 import type { Bruchtest } from './bruchtest.ts';
+import type { TechnikRef, Uebung } from './einschritt.ts';
+import { istStufe, type Stufe } from './grade.ts';
 import type { Aufbau, Katalog, Sprache, StellungEintrag, TechnikEintrag } from './katalog.ts';
 
 /** Minimale Schnittstelle zu einem Speicherplatz (local-vault: `readSlot`/`writeSlot`). */
@@ -77,6 +79,48 @@ function aufbau(x: unknown): Aufbau | null {
   return { fussVorne, stellungId, technikId, seite: s };
 }
 
+function techRef(x: unknown): TechnikRef | null {
+  if (!istObjekt(x)) return null;
+  const bezeichnung = text(x.bezeichnung);
+  if (bezeichnung === null) return null;
+  const a = aufbau(x.aufbau);
+  if (x.aufbau !== undefined && a === null) return null;
+  return a ? { bezeichnung, aufbau: a } : { bezeichnung };
+}
+
+function uebung(x: unknown): Uebung | null {
+  if (!istObjekt(x)) return null;
+  const id = text(x.id);
+  const name = text(x.name);
+  const angriff = techRef(x.angriff);
+  const abwehr = techRef(x.abwehr);
+  if (id === null || name === null || !angriff || !abwehr || !Array.isArray(x.konter)) return null;
+  const konter = x.konter.map(techRef);
+  if (konter.includes(null)) return null;
+  const vorlage = text(x.vorlageId);
+  return {
+    id,
+    name,
+    ...(vorlage ? { vorlageId: vorlage } : {}),
+    angriff,
+    abwehr,
+    konter: konter as TechnikRef[],
+  };
+}
+
+function zuordnung(x: unknown): Record<string, Stufe> | null {
+  if (x === undefined) return {};
+  if (!istObjekt(x)) return null;
+  const r: Record<string, Stufe> = {};
+  for (const [id, v] of Object.entries(x)) {
+    if (!istObjekt(v) || (v.art !== 'kup' && v.art !== 'poom' && v.art !== 'dan')) return null;
+    const stufe: Stufe = { art: v.art, grad: typeof v.grad === 'number' ? v.grad : 0 };
+    if (!istStufe(stufe)) return null;
+    r[id] = stufe;
+  }
+  return r;
+}
+
 function eintrag(x: unknown): StellungEintrag | null {
   if (!istObjekt(x)) return null;
   const id = text(x.id);
@@ -119,12 +163,14 @@ function pruefung(x: unknown): Pruefung | null | 'fehler' {
   if (faecher.some((f) => f === null)) return 'fehler';
   if (Array.isArray(x.bruchtests) && x.bruchtests.some((t) => bruchtest(t) === null))
     return 'fehler';
+  if (Array.isArray(x.einSchritt) && x.einSchritt.some((u) => uebung(u) === null)) return 'fehler';
   return {
     id,
     art: art(x.art) ?? 'dan',
     zielGrad: x.zielGrad,
     geplantAm: text(x.geplantAm),
     faecher: faecher as Fach[],
+    einSchritt: Array.isArray(x.einSchritt) ? (x.einSchritt.map(uebung) as Uebung[]) : [],
     wahloptionen: Array.isArray(x.wahloptionen)
       ? x.wahloptionen.filter((n): n is number => Number.isInteger(n))
       : [],
@@ -176,7 +222,15 @@ export function bestandLesen(json: string): Result<Bestand> {
   const k = katalog(roh.katalog);
   if (k === null) return fail('Die eigene Liste (Stellungen/Techniken) ist beschädigt.');
   const sprache: Sprache = roh.sprache === 'ko' ? 'ko' : 'de';
-  return ok({ version: 1, personen: personen as Person[], katalog: k, sprache });
+  const z = zuordnung(roh.vorlagenZuordnung);
+  if (z === null) return fail('Die Zuordnung der Vorlagen ist beschädigt.');
+  return ok({
+    version: 1,
+    personen: personen as Person[],
+    katalog: k,
+    sprache,
+    vorlagenZuordnung: z,
+  });
 }
 
 export const bestandSchreiben = (b: Bestand): string => JSON.stringify(b);

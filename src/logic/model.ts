@@ -1,5 +1,7 @@
 import type { Bruchtest } from './bruchtest.ts';
 import type { Geschlecht } from './brett.ts';
+import type { Uebung } from './einschritt.ts';
+import type { Stufe } from './grade.ts';
 import { leererKatalog, type Katalog, type Sprache } from './katalog.ts';
 
 /** Persisted shape. Pure data; no UI, no I/O. */
@@ -46,6 +48,8 @@ export interface Pruefung {
   bruchtests: Bruchtest[];
   /** gewählte Wahlpflicht-Optionen (Nummern aus `wahlProgramm`) des Zielgrads */
   wahloptionen: number[];
+  /** festes 1-Schritt-Kampf-Programm (geordnet, keine Zufallsauswahl) */
+  einSchritt: Uebung[];
 }
 
 /** Bonuspunkte-Angaben (PO Zweiter Teil § 2 Nr. 8): Lizenz-IDs aus `bonusKatalog` + Zahl der Lehrgänge */
@@ -76,6 +80,8 @@ export interface Bestand {
   katalog: Katalog;
   /** Schreibweise der aufgebauten Bezeichnungen */
   sprache: Sprache;
+  /** Überschreibung des Nutzers: Vorlagen-ID → andere Stufe; die ausgelieferte Zuordnung bleibt unverändert */
+  vorlagenZuordnung: Record<string, Stufe>;
 }
 
 export const leererBestand = (): Bestand => ({
@@ -83,4 +89,5 @@ export const leererBestand = (): Bestand => ({
   personen: [],
   katalog: leererKatalog(),
   sprache: 'de',
+  vorlagenZuordnung: {},
 });

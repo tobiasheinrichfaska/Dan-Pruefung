@@ -2,6 +2,14 @@ import type { Bestand, BonusAngaben, DvlRecord, Fach, GradArt, Person, Pruefung 
 import { rules } from './rules.ts';
 import { wahlProgramm } from './wahloptionen.ts';
 import { istStufe, type StufenArt } from './grade.ts';
+import {
+  einSchrittVorlagen,
+  istUebungGueltig,
+  type TechnikRef,
+  type Uebung,
+  type Vorlage,
+} from './einschritt.ts';
+import type { Stufe } from './grade.ts';
 import type { Geschlecht } from './brett.ts';
 import { bonusKatalog } from './bonus.ts';
 import type { Bruchtest } from './bruchtest.ts';
@@ -119,6 +127,7 @@ export function pruefungPlanen(
       geplantAm,
       faecher: p.pruefung?.faecher ?? [],
       bruchtests: p.pruefung?.bruchtests ?? [],
+      einSchritt: p.pruefung?.einSchritt ?? [],
     };
     return ok({ ...p, pruefung });
   });
@@ -293,4 +302,100 @@ export function geschlechtSetzen(
 ): Result<Bestand> {
   if (g !== null && g !== 'm' && g !== 'w') return fail('Ungültige Angabe.');
   return mitPerson(b, personId, (p) => ok({ ...p, geschlecht: g }));
+}
+
+/** Prüft, dass ein Aufbau auf Einträge der eigenen Liste zeigt. */
+const refGueltig = (b: Bestand, r: TechnikRef): boolean =>
+  !r.aufbau ||
+  (b.katalog.stellungen.some((s) => s.id === r.aufbau?.stellungId) &&
+    b.katalog.techniken.some((t) => t.id === r.aufbau?.technikId));
+
+/** Fügt eine Übung an das feste 1-Schritt-Programm der Prüfung an. */
+export function uebungHinzufuegen(b: Bestand, personId: string, u: Uebung): Result<Bestand> {
+  if (!istUebungGueltig(u))
+    return fail('Name, Angriff und Abwehr sind nötig; höchstens 3 Gegentechniken.');
+  if (![u.angriff, u.abwehr, ...u.konter].every((r) => refGueltig(b, r)))
+    return fail('Eine Technik steht nicht in der eigenen Liste.');
+  return mitPerson(b, personId, (p) => {
+    if (!p.pruefung) return fail('Es ist keine Prüfung geplant.');
+    if (p.pruefung.einSchritt.some((x) => x.id === u.id))
+      return fail('Die Übungs-ID existiert bereits.');
+    return ok({ ...p, pruefung: { ...p.pruefung, einSchritt: [...p.pruefung.einSchritt, u] } });
+  });
+}
+
+/** Übernimmt eine Vorlage als Übung (Kopie; spätere Änderungen der Vorlage wirken nicht zurück). */
+export function uebungAusVorlage(
+  b: Bestand,
+  personId: string,
+  uebungId: string,
+  vorlageId: string,
+  vorlagen: readonly Vorlage[] = einSchrittVorlagen,
+): Result<Bestand> {
+  const v = vorlagen.find((x) => x.id === vorlageId);
+  if (!v) return fail('Vorlage nicht gefunden.');
+  return uebungHinzufuegen(b, personId, {
+    id: uebungId,
+    name: v.name,
+    vorlageId: v.id,
+    angriff: v.angriff,
+    abwehr: v.abwehr,
+    konter: v.konter,
+  });
+}
+
+export function uebungEntfernen(b: Bestand, personId: string, uebungId: string): Result<Bestand> {
+  return mitPerson(b, personId, (p) => {
+    if (!p.pruefung) return fail('Es ist keine Prüfung geplant.');
+    if (!p.pruefung.einSchritt.some((x) => x.id === uebungId)) return fail('Übung nicht gefunden.');
+    return ok({
+      ...p,
+      pruefung: {
+        ...p.pruefung,
+        einSchritt: p.pruefung.einSchritt.filter((x) => x.id !== uebungId),
+      },
+    });
+  });
+}
+
+/** Verschiebt eine Übung um eine Stelle (-1 nach vorn, +1 nach hinten); am Rand ohne Wirkung. */
+export function uebungVerschieben(
+  b: Bestand,
+  personId: string,
+  uebungId: string,
+  richtung: -1 | 1,
+): Result<Bestand> {
+  return mitPerson(b, personId, (p) => {
+    if (!p.pruefung) return fail('Es ist keine Prüfung geplant.');
+    const liste = [...p.pruefung.einSchritt];
+    const i = liste.findIndex((x) => x.id === uebungId);
+    if (i < 0) return fail('Übung nicht gefunden.');
+    const j = i + richtung;
+    if (j < 0 || j >= liste.length) return ok(p);
+    [liste[i], liste[j]] = [liste[j] as Uebung, liste[i] as Uebung];
+    return ok({ ...p, pruefung: { ...p.pruefung, einSchritt: liste } });
+  });
+}
+
+/**
+ * Ordnet eine Vorlage einer anderen Stufe zu (Überschreibung des Nutzers); `null` oder die ausgelieferte
+ * Stufe nimmt die Überschreibung zurück. Die ausgelieferte Zuordnung bleibt unverändert.
+ */
+export function vorlageZuordnen(
+  b: Bestand,
+  vorlageId: string,
+  stufe: Stufe | null,
+  vorlagen: readonly Vorlage[] = einSchrittVorlagen,
+): Result<Bestand> {
+  const v = vorlagen.find((x) => x.id === vorlageId);
+  if (!v) return fail('Vorlage nicht gefunden.');
+  const neu: Record<string, Stufe> = Object.fromEntries(
+    Object.entries(b.vorlagenZuordnung).filter(([id]) => id !== vorlageId),
+  );
+  const aufgehoben = stufe === null || (stufe.art === v.grad.art && stufe.grad === v.grad.grad);
+  if (!aufgehoben) {
+    if (!istStufe(stufe)) return fail('Ungültige Stufe.');
+    neu[vorlageId] = { art: stufe.art, grad: stufe.grad };
+  }
+  return ok({ ...b, vorlagenZuordnung: neu });
 }
