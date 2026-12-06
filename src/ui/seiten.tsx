@@ -2,6 +2,9 @@ import { useRef, useState, type ReactNode } from 'react';
 import { LockSettings } from 'local-vault';
 import { vault } from '../vault.ts';
 import {
+  wahlProgramm,
+  pruefeWahl,
+  wahloptionenSetzen,
   alterAm,
   alterPruefen,
   bonusAuswertung,
@@ -279,6 +282,7 @@ export function FaecherSeite({ k }: { k: Kontext }) {
         </Zeile>
         <button type="submit">Fach anlegen</button>
       </form>
+      <WahlBereich k={k} />
     </section>
   );
 }
@@ -478,5 +482,49 @@ export function BonusSeite({ k }: { k: Kontext }) {
         Vorbereitungszeit liegen.
       </small>
     </section>
+  );
+}
+
+function WahlBereich({ k }: { k: Kontext }) {
+  const p = k.person;
+  const pr = p?.pruefung;
+  if (!p || !pr) return null;
+  const prog = wahlProgramm('dan', pr.zielGrad);
+  if (!prog) return null;
+  const status = pruefeWahl('dan', pr.zielGrad, pr.wahloptionen);
+  return (
+    <>
+      <h3>
+        Wahlpflichtprogramm ({prog.auswahl} aus {prog.aus})
+      </h3>
+      <p role="status">
+        {status.ok ? 'Die Auswahl ist vollständig.' : status.fehlt.join(' ')}{' '}
+        <small>({prog.quelle})</small>
+      </p>
+      <ul style={{ listStyle: 'none', padding: 0 }}>
+        {prog.optionen.map((o) => (
+          <li key={o.nr}>
+            <label>
+              <input
+                type="checkbox"
+                checked={pr.wahloptionen.includes(o.nr)}
+                onChange={(e) =>
+                  k.anwenden(
+                    wahloptionenSetzen(
+                      k.bestand,
+                      p.id,
+                      e.target.checked
+                        ? [...pr.wahloptionen, o.nr]
+                        : pr.wahloptionen.filter((n) => n !== o.nr),
+                    ),
+                  )
+                }
+              />{' '}
+              {o.nr}) {o.text} <small>({o.bereich})</small>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

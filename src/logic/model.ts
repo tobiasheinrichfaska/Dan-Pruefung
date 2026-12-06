@@ -42,6 +42,8 @@ export interface Pruefung {
   faecher: Fach[];
   /** geplante Bruchtests (Freitext-Ansage, Art, Kombination), geprüft mit `pruefeBruchtests` */
   bruchtests: Bruchtest[];
+  /** gewählte Wahlpflicht-Optionen (Nummern aus `wahlProgramm`) des Zielgrads */
+  wahloptionen: number[];
 }
 
 /** Bonuspunkte-Angaben (PO Zweiter Teil § 2 Nr. 8): Lizenz-IDs aus `bonusKatalog` + Zahl der Lehrgänge */

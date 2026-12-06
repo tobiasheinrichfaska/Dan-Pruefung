@@ -83,6 +83,9 @@ function pruefung(x: unknown): Pruefung | null | 'fehler' {
     zielGrad: x.zielGrad,
     geplantAm: text(x.geplantAm),
     faecher: faecher as Fach[],
+    wahloptionen: Array.isArray(x.wahloptionen)
+      ? x.wahloptionen.filter((n): n is number => Number.isInteger(n))
+      : [],
     bruchtests: Array.isArray(x.bruchtests) ? (x.bruchtests.map(bruchtest) as Bruchtest[]) : [],
   };
 }

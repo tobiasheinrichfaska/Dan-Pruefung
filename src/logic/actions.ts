@@ -1,5 +1,6 @@
 import type { Bestand, BonusAngaben, DvlRecord, Fach, GradArt, Person, Pruefung } from './model.ts';
 import { rules } from './rules.ts';
+import { wahlProgramm } from './wahloptionen.ts';
 import { istStufe, type StufenArt } from './grade.ts';
 import { bonusKatalog } from './bonus.ts';
 import type { Bruchtest } from './bruchtest.ts';
@@ -99,10 +100,13 @@ export function pruefungPlanen(
   if (!istGrad(zielGrad, art)) return fail(`Ungültiger Ziel-Grad. ${gradFehler(art)}`);
   if (geplantAm !== null && !istDatum(geplantAm)) return fail('Ungültiges Datum.');
   return mitPerson(b, personId, (p) => {
+    // Ändert sich das Ziel, passen die gewählten Wahloptionen nicht mehr: sie werden zurückgesetzt.
+    const gleichesZiel = p.pruefung?.art === art && p.pruefung.zielGrad === zielGrad;
     const pruefung: Pruefung = {
       id: pruefungId,
       art,
       zielGrad,
+      wahloptionen: gleichesZiel ? (p.pruefung?.wahloptionen ?? []) : [],
       geplantAm,
       faecher: p.pruefung?.faecher ?? [],
       bruchtests: p.pruefung?.bruchtests ?? [],
@@ -191,5 +195,24 @@ export function bruchtestEntfernen(b: Bestand, personId: string, index: number):
       ...p,
       pruefung: { ...p.pruefung, bruchtests: p.pruefung.bruchtests.filter((_, i) => i !== index) },
     });
+  });
+}
+
+/**
+ * Setzt die gewählten Wahlpflicht-Optionen der Prüfung (Nummern aus dem Programm des Zielgrads, Poom
+ * wie Dan). Höchstens so viele wie das Programm verlangt; weniger sind erlaubt (Auswahl noch unvollständig).
+ */
+export function wahloptionenSetzen(b: Bestand, personId: string, nrn: number[]): Result<Bestand> {
+  return mitPerson(b, personId, (p) => {
+    if (!p.pruefung) return fail('Es ist keine Prüfung geplant.');
+    const prog = wahlProgramm('dan', p.pruefung.zielGrad);
+    if (!prog) return fail('Für diesen Grad gibt es kein Wahlpflichtprogramm.');
+    const eindeutig = [...new Set(nrn)].sort((x, y) => x - y);
+    const bekannt = new Set(prog.optionen.map((o) => o.nr));
+    const unbekannt = eindeutig.find((n) => !bekannt.has(n));
+    if (unbekannt !== undefined) return fail(`Unbekannte Option ${unbekannt}.`);
+    if (eindeutig.length > prog.auswahl)
+      return fail(`Es sind höchstens ${prog.auswahl} Wahloptionen möglich.`);
+    return ok({ ...p, pruefung: { ...p.pruefung, wahloptionen: eindeutig } });
   });
 }
