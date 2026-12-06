@@ -7,7 +7,7 @@ export type BonusGruppe = 'kampfrichter' | 'bildung' | 'dosb' | 'pruefer';
 export interface BonusLizenz {
   id: string;
   gruppe: BonusGruppe;
-  /** höher = höherrangig innerhalb der Gruppe */
+  /** nur Reihenfolge bei gleichem Wert innerhalb der Gruppe (die PO legt sie nicht fest); es zählt der höchste Wert */
   rang: number;
   name: string;
   wert: number;
@@ -189,7 +189,9 @@ export const bonusAuswertung = (
   for (const l of bonusKatalog) {
     if (!ids.has(l.id) || (!istPoom && l.nurPoom)) continue;
     const bisher = besteJeGruppe.get(l.gruppe);
-    if (!bisher || l.rang > bisher.rang) besteJeGruppe.set(l.gruppe, l);
+    // Entscheidung Tobias 2026-12-06: je Gruppe zählt die Lizenz mit dem höchsten Wert; `rang` nur bei Gleichstand.
+    if (!bisher || l.wert > bisher.wert || (l.wert === bisher.wert && l.rang > bisher.rang))
+      besteJeGruppe.set(l.gruppe, l);
   }
   const angerechnet = [...besteJeGruppe.values()].map((l) => l.id);
   let summe = 0;

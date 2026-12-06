@@ -66,3 +66,21 @@ describe('bonusAuswertung – ungültige Grade', () => {
     }
   });
 });
+
+describe('bonusAuswertung – je Gruppe zählt der höchste Wert', () => {
+  it('Bundes-Kampfrichter (0,8) schlägt WT-Coach (0,6) unabhängig von der Eingabereihenfolge', () => {
+    for (const ids of [
+      ['wt-coach', 'kr-bundes'],
+      ['kr-bundes', 'wt-coach'],
+    ]) {
+      const r = bonusAuswertung({ lizenzIds: ids, lehrgaenge: 0 }, 1);
+      expect(r.summe).toBe(0.8);
+      expect(r.angerechnet).toEqual(['kr-bundes']);
+    }
+  });
+  it('bei gleichem Wert ist die Summe gleich, egal welche Lizenz zählt', () => {
+    expect(bonusAuswertung({ lizenzIds: ['kr-landes', 'wt-coach'], lehrgaenge: 0 }, 1).summe).toBe(
+      0.6,
+    );
+  });
+});

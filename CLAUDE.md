@@ -13,7 +13,7 @@ davon höchstens 5 als Prüfungsfächer), Bruchtestplanung mit aufgebauten Techn
 (verschlüsselte lokale Speicherung), `rad-navi` (Navigation). Rein lokal, **kein Datenaustausch**.
 Öffentliches Repo: **keine echten Personen- oder Prüfungsdaten**, nichts über Vereine/Prüflinge.
 
-**Stand 2026-12-06:** Gerüst + Logik für Personen/Dan/Prüfung/Fächer; Regeldaten Dan 1–9 aus der DTU-PO (Stand 12.09.2026) mit Fundstellen (75 Tests); Bonuspunkte-Auswertung (Dan und Poom), Bruchtest-Mengenprüfung, `dvlSetzen`, Poom-Grade 1–3, Geburtsdatum + Laufbahnbeginn mit `alterPruefen`. Alles Weitere steht in
+**Stand 2026-12-06:** Gerüst + Logik für Personen/Dan/Prüfung/Fächer; Regeldaten Dan 1–9 aus der DTU-PO (Stand 12.09.2026) mit Fundstellen (77 Tests); Bonuspunkte-Auswertung (Dan und Poom), Bruchtest-Mengenprüfung, `dvlSetzen`, Poom-Grade 1–3, Geburtsdatum + Laufbahnbeginn mit `alterPruefen`. Alles Weitere steht in
 [`docs/planung.md`](docs/planung.md) — dort anfangen. Bearbeitung ab jetzt in den Cloud-Sessions.
 
 ## Branchregel
@@ -57,9 +57,9 @@ Ein Push auf `test` veröffentlicht in die Test-Zone, ein Merge nach `main` in d
 
 ## Known Limitations
 
-- PO 2024 (Stand 12.09.2026) nur teilweise umgesetzt: Dan-Programm-Kennzahlen und Bonusregel stehen als Daten; die Wahloptionen im Wortlaut fehlen noch; Brettstärke je Alter/Geschlecht (Nr. 5b) fehlt (Geschlecht nicht im Modell). Gültigkeit der Fassung vor Einsatz auf dtu.de gegenprüfen.
+- PO 2024 (Stand 12.09.2026) nur teilweise umgesetzt: Dan-Programm-Kennzahlen und Bonusregel stehen als Daten; die Wahloptionen im Wortlaut fehlen noch; Brettstärke je Alter/Geschlecht (Nr. 5b) fehlt (Geschlecht nicht im Modell). Gültigkeit der Fassung (unbestätigt) vor Einsatz auf dtu.de gegenprüfen.
 - DVL = Danvorbereitungslehrgang; Felder (`geplantAm`, `absolviertAm`, `notiz`) bewusst schlicht, die PO macht keine weiteren Vorgaben dazu.
-- Bruchtest-Bezeichnungs-Generator (nicht aus der PO ableitbar, zurückgestellt), `mailto:`-Adresse (kommt als Build-Variable, nie ins Repo) und 1-Schritt-Kampf-Vorlagen (Start 2. Dan, umordenbar, aufbauend Kup/Dan, Rückmeldung per `mailto:`) nur geplant, noch nicht im Modell. Das Modell kennt Dan 1–9 und Poom 1–3, keine Kup-Grade.
+- Entschieden, aber noch nicht gebaut (2026-12-06, siehe `docs/planung.md` „Entscheidungen Tobias“): Bezeichnungs-Generator mit selbst gepflegter Liste, Geschlecht + Brettstärke, Wahloptionen als Daten, Kup-Grade, `mailto:`-Adresse über GitHub-Variable `RUECKMELDE_ADRESSE` (nie ins Repo) und 1-Schritt-Kampf-Vorlagen (Start 2. Dan, umordenbar, aufbauend Kup/Dan, Rückmeldung per `mailto:`) nur geplant, noch nicht im Modell. Das Modell kennt Dan 1–9 und Poom 1–3, keine Kup-Grade.
 - Die DTU-PO-PDFs sind per Web-Abruf nicht lesbar; Text mit `pdftotext -layout` bzw. `pypdf` extrahieren (siehe `docs/planung.md`).
 - Oberfläche: Rad-Navigation mit Seiten Personen, Stammdaten (letzter Grad, Geburtsdatum, Laufbahnbeginn), DVL, Prüfung (mit frühestem Termin und Altersprüfung), Fächer, Sicherung/App-Sperre; Seiten Bruchtests (Mengenprüfung, Freitext-Ansage, Kombination per Kennung) und Bonuspunkte (Lizenzen, Lehrgänge, Auswertung). Alle Seiten mit einem Wegwerf-Harness im Browser durchgespielt, nicht über das Rad. Rad, Speichern und Neuladen im Browser geprüft (Playwright, 2026-12-06); Gesten, Aussehen auf dem Handy und Barrierefreiheit sind nicht geprüft; keine UI-Tests.
 - Veröffentlichung läuft (2026-12-06, per Handstart geprüft): GitHub-Actions-Umgebungen `live` (nur Zweig `main`) und `test` (nur Zweig `test`) mit den Variablen `BUNNY_ZONE`, `BUNNY_ADRESSE` und dem Secret `BUNNY_STORAGE_PASSWORT` (Zonen im privaten bunny-Konto; Passwort nur im eigenen Terminal setzen, nie in Repo oder Chat). Ein normaler Push startet den Lauf von selbst (beobachtet 2026-12-06, nachdem Actions im Repo einmal im Browser bestätigt wurde). Veröffentlicht wird nur `index.html`; auf der Seite steht noch der Platzhalter.

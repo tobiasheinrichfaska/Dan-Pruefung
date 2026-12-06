@@ -123,6 +123,19 @@ je Umgebung `BUNNY_ZONE`, `BUNNY_ADRESSE` (Variablen) und `BUNNY_STORAGE_PASSWOR
 - Rückmelde-Adresse für `mailto:` wird beim Bauen als Variable gesetzt, steht nicht im Repo — **offen** (Build-Variable anlegen).
 - Weiterarbeit gemeinsam mit Tobias: nächste Schritte Speicherung (`local-vault`), Oberfläche (`rad-navi`), Sicherungsdatei.
 
+## Entscheidungen Tobias (2026-12-06, Dialog „Offene Fragen“)
+
+1. **Bezeichnungs-Generator: ja, mit eigener Liste.** Stellungen und Techniken pflegt der Nutzer selbst in der App (kein erfundener Standard); die App baut daraus die Bezeichnung (Fuß vorne + Stellung + Seite + Technik, Folgen verkettet). Dieselbe Liste dient dem 1-Schritt-Kampf.
+2. **Brettstärke: ja, mit optionalem Geschlechtsfeld** (Person, lokal im Vault). Anzeige der Soll-Stärke nach PO Erster Teil § 3 Nr. 5b (S. 32).
+3. **Wahloptionen: ja.** Die Optionen je Dan stehen im Wortlaut als Daten; Fächer werden daraus gewählt (Freitext-Fächer bleiben möglich); die App prüft die Anzahl (2 aus 11 bzw. 3 aus 12).
+4. **Kup-Grade und 1-Schritt-Kampf: jetzt vorziehen.** Gemeinsame Gradfolge 10. Kup … 9. Dan; Vorlagen ab 2. Dan (siehe oben).
+5. **Lizenz-Rang (Bonus): nach Wert.** Je Gruppe zählt die Lizenz mit dem höchsten Wert (umgesetzt, `bonus.ts`).
+6. **PO-Fassung vom 12.09.2026: unbestätigt.** Der Hinweis „Fassung vor Einsatz gegenprüfen“ bleibt in Doku und App sichtbar.
+7. **`mailto:`-Adresse: GitHub-Variable** `RUECKMELDE_ADRESSE` je Umgebung `live`/`test` (wie `BUNNY_ZONE`); der Build baut sie in die HTML ein, im Repo steht nichts. Die Adresse ist für jeden lesbar, der die Seite öffnet.
+8. **1-Schritt-Übung modellieren als** Angriff (Technik, Seite links/rechts) + Antwort (Abwehr oder Ausweichen, bis zu 3 Gegentechniken, Doppeltechnik zählt 1). Geprüft werden: mindestens 8 verschiedene Übungen (PO-Programme Dan 1–5, „mind. 8 versch. Übungen“), höchstens 3 Gegentechniken je Übung (PO Erster Teil § 3 C, S. 25). „Ausgewogenes Verhältnis Hand/Fuß“ ist nicht zählbar und nur ein Hinweis.
+
+**Umsetzungsreihenfolge (Vorschlag):** (a) Gradfolge Kup/Dan im Modell; (b) Liste für Stellungen/Techniken + Bezeichnungs-Generator, Bruchtests nutzen sie optional; (c) Wahloptionen als Daten und Fächerwahl; (d) Geschlecht + Brettstärke; (e) 1-Schritt-Kampf mit Vorlagen und Überschreibung; (f) mailto-Rückmeldung mit Build-Variable.
+
 ## Reihenfolge für die Cloud
 
 1. **Erledigt 2026-12-06 (Teil):** PO-Fassung = „PO 2024“, Änderung Beschluss MV 12.09.2026 (dtu.de, `10.1_PO_Stand_12.09.2026.pdf`, 52 S.). Dan 1–9: Vorbereitungszeit, Mindestalter, Wahlpflicht-Anzahl, Bruchtest-Vorgabe, Bonusregel (Zweiter Teil § 2 Nr. 8, S. 39–40) in `rules.ts` mit Seitenangabe. **Offen:** Wahloptionen je Grad im Wortlaut, Bruchtest-Katalog (Erster Teil § 3 Nr. 5, S. ~30 ff.), Geburtsdatum für Mindestalter.
