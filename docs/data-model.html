@@ -84,7 +84,6 @@ Regelgrundlage: DTU PO 2024, Stand 12.09.2026; jede Regelzahl trägt ihre Fundst
 <table class="plan"><tr><th>Teil</th><th>Stand</th></tr>
 <tr><td>Bezeichnungs-Generator (Fuß vorne, Stellung, Seite, Technik)</td><td>zurückgestellt: die PO liefert keine Kataloge; Entscheidung Tobias</td></tr>
 <tr><td>Wahloptionen je Dan im Wortlaut</td><td>offen, bisher nur Anzahl</td></tr>
-<tr><td>Altersregeln der Bruchtests (unter 15 keine, über 40 Sprungersatz)</td><td>offen</td></tr>
 <tr><td>Kup-Grade, 1-Schritt-Kampf-Vorlagen</td><td>später (Modelländerung)</td></tr></table>
 
 <h2>Beziehungen</h2>
@@ -115,7 +114,7 @@ Regelgrundlage: DTU PO 2024, Stand 12.09.2026; jede Regelzahl trägt ihre Fundst
 <table><tr><th>Funktion</th><th>Zweck</th></tr>
 <tr><td>fruehesterTermin(letzterDanDatum, zielGrad)</td><td>letzter Dan + Vorbereitungszeit − 14 Tage</td></tr>
 <tr><td>alterPruefen(person, art, zielGrad, pruefungstag)</td><td>Mindestalter je Laufbahnbeginn bzw. Poom unter 15; meldet fehlende Angaben</td></tr>
-<tr><td>pruefeBruchtests(grad, tests)</td><td>Mengenvorgaben Dan 1–3; unbekannter Grad ist ein Fehler</td></tr>
+<tr><td>pruefeBruchtests(grad, tests, alter?)</td><td>Mengenvorgaben Dan 1–3; unbekannter Grad ist ein Fehler; unter 15 keine Bruchtests, über 40 ein Sprung weniger (Nr. 5a)</td></tr>
 <tr><td>bonusAuswertung(angaben, grad, art)</td><td>Summe, Schwelle, erreicht, anzurechnende Lizenzen</td></tr></table>
 
 <h2>Speicherung und Sicherung</h2>

@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { LockSettings } from 'local-vault';
 import { vault } from '../vault.ts';
 import {
+  alterAm,
   alterPruefen,
   bonusAuswertung,
   bonusKatalog,
@@ -339,7 +340,8 @@ export function BruchtestSeite({ k }: { k: Kontext }) {
   if (!pr) return <p>Bitte zuerst eine Prüfung planen.</p>;
   const anf =
     pr.art === 'dan' ? bruchtestAnforderung.find((a) => a.grad === pr.zielGrad) : undefined;
-  const pruefung = pr.art === 'dan' ? pruefeBruchtests(pr.zielGrad, pr.bruchtests) : null;
+  const alter = p.geburtsdatum && pr.geplantAm ? alterAm(p.geburtsdatum, pr.geplantAm) : null;
+  const pruefung = pr.art === 'dan' ? pruefeBruchtests(pr.zielGrad, pr.bruchtests, alter) : null;
   return (
     <section>
       <h2>{p.name}: Bruchtests</h2>

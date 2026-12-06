@@ -79,3 +79,36 @@ describe('pruefeBruchtests – Randfälle', () => {
     expect(r.fehlt.length).toBeGreaterThan(0);
   });
 });
+
+describe('pruefeBruchtests – Altersregeln (PO Erster Teil § 3 Nr. 5a)', () => {
+  const e = (b: string): Bruchtest => ({ bezeichnung: b, art: 'einzel' });
+  const vier = [
+    { bezeichnung: 'A', art: 'einzel' as const, folgeId: 'k' },
+    { bezeichnung: 'B', art: 'einzel' as const, folgeId: 'k' },
+    e('C'),
+    e('D'),
+  ];
+  it('unter 15 Jahre: keine Bruchtests erlaubt, leere Liste ist in Ordnung', () => {
+    expect(pruefeBruchtests(2, [], 14)).toEqual({ ok: true, fehlt: [] });
+    expect(pruefeBruchtests(2, [e('A')], 14).ok).toBe(false);
+  });
+  it('ab 15 gelten die normalen Vorgaben', () => {
+    expect(pruefeBruchtests(2, [], 15).ok).toBe(false);
+  });
+  it('über 40 Jahre: eine Sprungtechnik darf ersetzt werden, ab 40 noch nicht', () => {
+    expect(pruefeBruchtests(2, vier, 41)).toEqual({ ok: true, fehlt: [] });
+    expect(pruefeBruchtests(2, vier, 40).ok).toBe(false);
+    expect(pruefeBruchtests(2, vier, null).ok).toBe(false);
+  });
+  it('über 40 bei Dan 3: nur noch eine Sprungtechnik nötig', () => {
+    const fuenf = [
+      { bezeichnung: 'A', art: 'einzel' as const, folgeId: 'k' },
+      { bezeichnung: 'B', art: 'einzel' as const, folgeId: 'k' },
+      { bezeichnung: 'C', art: 'einzel' as const, folgeId: 'k' },
+      e('D'),
+      { bezeichnung: 'S', art: 'sprung' as const },
+    ];
+    expect(pruefeBruchtests(3, fuenf, 45).ok).toBe(true);
+    expect(pruefeBruchtests(3, fuenf, 30).ok).toBe(false);
+  });
+});

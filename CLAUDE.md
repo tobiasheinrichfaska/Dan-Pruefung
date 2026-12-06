@@ -13,7 +13,7 @@ davon höchstens 5 als Prüfungsfächer), Bruchtestplanung mit aufgebauten Techn
 (verschlüsselte lokale Speicherung), `rad-navi` (Navigation). Rein lokal, **kein Datenaustausch**.
 Öffentliches Repo: **keine echten Personen- oder Prüfungsdaten**, nichts über Vereine/Prüflinge.
 
-**Stand 2026-12-06:** Gerüst + Logik für Personen/Dan/Prüfung/Fächer; Regeldaten Dan 1–9 aus der DTU-PO (Stand 12.09.2026) mit Fundstellen (71 Tests); Bonuspunkte-Auswertung (Dan und Poom), Bruchtest-Mengenprüfung, `dvlSetzen`, Poom-Grade 1–3, Geburtsdatum + Laufbahnbeginn mit `alterPruefen`. Alles Weitere steht in
+**Stand 2026-12-06:** Gerüst + Logik für Personen/Dan/Prüfung/Fächer; Regeldaten Dan 1–9 aus der DTU-PO (Stand 12.09.2026) mit Fundstellen (75 Tests); Bonuspunkte-Auswertung (Dan und Poom), Bruchtest-Mengenprüfung, `dvlSetzen`, Poom-Grade 1–3, Geburtsdatum + Laufbahnbeginn mit `alterPruefen`. Alles Weitere steht in
 [`docs/planung.md`](docs/planung.md) — dort anfangen. Bearbeitung ab jetzt in den Cloud-Sessions.
 
 ## Branchregel
@@ -57,7 +57,7 @@ Ein Push auf `test` veröffentlicht in die Test-Zone, ein Merge nach `main` in d
 
 ## Known Limitations
 
-- PO 2024 (Stand 12.09.2026) nur teilweise umgesetzt: Dan-Programm-Kennzahlen und Bonusregel stehen als Daten; die Wahloptionen im Wortlaut fehlen noch; Altersregeln der Bruchtests (unter 15 keine, über 40 Sprungersatz) sind noch nicht in `pruefeBruchtests`. Gültigkeit der Fassung vor Einsatz auf dtu.de gegenprüfen.
+- PO 2024 (Stand 12.09.2026) nur teilweise umgesetzt: Dan-Programm-Kennzahlen und Bonusregel stehen als Daten; die Wahloptionen im Wortlaut fehlen noch; Brettstärke je Alter/Geschlecht (Nr. 5b) fehlt (Geschlecht nicht im Modell). Gültigkeit der Fassung vor Einsatz auf dtu.de gegenprüfen.
 - DVL = Danvorbereitungslehrgang; Felder (`geplantAm`, `absolviertAm`, `notiz`) bewusst schlicht, die PO macht keine weiteren Vorgaben dazu.
 - Bruchtest-Bezeichnungs-Generator (nicht aus der PO ableitbar, zurückgestellt), `mailto:`-Adresse (kommt als Build-Variable, nie ins Repo) und 1-Schritt-Kampf-Vorlagen (Start 2. Dan, umordenbar, aufbauend Kup/Dan, Rückmeldung per `mailto:`) nur geplant, noch nicht im Modell. Das Modell kennt Dan 1–9 und Poom 1–3, keine Kup-Grade.
 - Die DTU-PO-PDFs sind per Web-Abruf nicht lesbar; Text mit `pdftotext -layout` bzw. `pypdf` extrahieren (siehe `docs/planung.md`).

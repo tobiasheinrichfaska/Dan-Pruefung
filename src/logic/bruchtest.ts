@@ -69,10 +69,26 @@ const verschiedene = (tests: readonly Bruchtest[]): number =>
 
 const plural = (n: number, eins: string, mehr: string): string => (n === 1 ? eins : mehr);
 
+/**
+ * Prüft die Bruchtests gegen die Mengenvorgaben. Mit `alter` (in Jahren am Prüfungstag) gelten die
+ * Altersregeln der PO Erster Teil § 3 Nr. 5a: unter 15 Jahre keine Bruchtests; über 40 Jahre darf eine
+ * vorgeschriebene Sprungtechnik durch einen Bruchtest ohne Sprung ersetzt werden.
+ */
 export function pruefeBruchtests(
   grad: number,
   tests: Bruchtest[],
+  alter: number | null = null,
 ): { ok: boolean; fehlt: string[] } {
+  if (alter !== null && alter < 15) {
+    return tests.length === 0
+      ? { ok: true, fehlt: [] }
+      : {
+          ok: false,
+          fehlt: [
+            'Unter 15 Jahre dürfen keine Bruchtests durchgeführt werden; stattdessen ist eine Wahloption zu wählen.',
+          ],
+        };
+  }
   const anf = bruchtestAnforderung.find((a) => a.grad === grad);
   if (!anf) return { ok: false, fehlt: ['Ungültiger Dan-Grad.'] };
   if (anf.anzahl === null || anf.kombination === null) return { ok: true, fehlt: [] };
@@ -98,8 +114,10 @@ export function pruefeBruchtests(
   }
 
   const spruenge = verschiedene(tests.filter((t) => t.art === 'sprung'));
-  if (spruenge < anf.sprungtechniken) {
-    const n = anf.sprungtechniken - spruenge;
+  const sprungSoll =
+    alter !== null && alter > 40 ? Math.max(0, anf.sprungtechniken - 1) : anf.sprungtechniken;
+  if (spruenge < sprungSoll) {
+    const n = sprungSoll - spruenge;
     fehlt.push(
       `Es ${plural(n, 'fehlt', 'fehlen')} ${n} verschiedene ${plural(n, 'Sprungtechnik', 'Sprungtechniken')}.`,
     );
