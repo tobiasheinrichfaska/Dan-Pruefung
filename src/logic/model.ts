@@ -1,6 +1,10 @@
 /** Persisted shape. Pure data; no UI, no I/O. */
+export type GradArt = 'dan' | 'poom';
+
 export interface DanGrad {
-  /** 1..9 */
+  /** Poom (unter 15 Jahre) oder Dan; Poom nur 1..3 */
+  art: GradArt;
+  /** Dan 1..9, Poom 1..3 */
   grad: number;
   /** ISO date YYYY-MM-DD of the passed examination */
   datum: string;
@@ -26,6 +30,8 @@ export interface Fach {
 
 export interface Pruefung {
   id: string;
+  /** Poom- oder Dan-Prüfung */
+  art: GradArt;
   zielGrad: number;
   geplantAm: string | null;
   faecher: Fach[];
@@ -35,6 +41,10 @@ export interface Person {
   id: string;
   name: string;
   letzterDan: DanGrad | null;
+  /** ISO-Datum; nur lokal im Vault gespeichert, nie im Repo (öffentliches Projekt) */
+  geburtsdatum: string | null;
+  /** Mit welchem Grad begann die Schwarzgurtlaufbahn (PO Dritter Teil § 3 Nr. 6b, S. 49) */
+  laufbahnbeginn: GradArt | null;
   dvl: DvlRecord;
   pruefung: Pruefung | null;
 }

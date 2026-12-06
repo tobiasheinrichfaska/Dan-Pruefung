@@ -1,4 +1,4 @@
-import type { Bestand, DvlRecord, Fach, Person, Pruefung } from './model.ts';
+import type { Bestand, DvlRecord, Fach, GradArt, Person, Pruefung } from './model.ts';
 import { rules } from './rules.ts';
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -6,7 +6,12 @@ const ok = <T>(value: T): Result<T> => ({ ok: true, value });
 const fail = (error: string): Result<never> => ({ ok: false, error });
 
 const istDatum = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
-const istDan = (n: number) => Number.isInteger(n) && n >= rules.minDan && n <= rules.maxDan;
+const istGrad = (n: number, art: GradArt) =>
+  Number.isInteger(n) && n >= 1 && n <= (art === 'poom' ? rules.maxPoom : rules.maxDan);
+const gradFehler = (art: GradArt) =>
+  art === 'poom'
+    ? `Der Poom-Grad muss zwischen 1 und ${rules.maxPoom} liegen.`
+    : `Der Dan-Grad muss zwischen ${rules.minDan} und ${rules.maxDan} liegen.`;
 
 function mitPerson(b: Bestand, id: string, f: (p: Person) => Result<Person>): Result<Bestand> {
   const p = b.personen.find((x) => x.id === id);
@@ -24,6 +29,8 @@ export function personAnlegen(b: Bestand, id: string, name: string): Result<Best
     id,
     name: n,
     letzterDan: null,
+    geburtsdatum: null,
+    laufbahnbeginn: null,
     dvl: { geplantAm: null, absolviertAm: null, notiz: '' },
     pruefung: null,
   };
@@ -35,11 +42,30 @@ export function letztenDanSetzen(
   personId: string,
   grad: number,
   datum: string,
+  art: GradArt = 'dan',
 ): Result<Bestand> {
-  if (!istDan(grad))
-    return fail(`Der Dan-Grad muss zwischen ${rules.minDan} und ${rules.maxDan} liegen.`);
+  if (!istGrad(grad, art)) return fail(gradFehler(art));
   if (!istDatum(datum)) return fail('Ungültiges Datum.');
-  return mitPerson(b, personId, (p) => ok({ ...p, letzterDan: { grad, datum } }));
+  return mitPerson(b, personId, (p) => ok({ ...p, letzterDan: { art, grad, datum } }));
+}
+
+/** Geburtsdatum (oder null zum Löschen). Wird nur lokal gespeichert. */
+export function geburtsdatumSetzen(
+  b: Bestand,
+  personId: string,
+  datum: string | null,
+): Result<Bestand> {
+  if (datum !== null && !istDatum(datum)) return fail('Ungültiges Datum.');
+  return mitPerson(b, personId, (p) => ok({ ...p, geburtsdatum: datum }));
+}
+
+export function laufbahnbeginnSetzen(
+  b: Bestand,
+  personId: string,
+  art: GradArt | null,
+): Result<Bestand> {
+  if (art !== null && art !== 'dan' && art !== 'poom') return fail('Ungültiger Laufbahnbeginn.');
+  return mitPerson(b, personId, (p) => ok({ ...p, laufbahnbeginn: art }));
 }
 
 /** Updates only the given DVL fields; dates must be null or ISO dates. */
@@ -62,12 +88,14 @@ export function pruefungPlanen(
   pruefungId: string,
   zielGrad: number,
   geplantAm: string | null,
+  art: GradArt = 'dan',
 ): Result<Bestand> {
-  if (!istDan(zielGrad)) return fail('Ungültiger Ziel-Dan-Grad.');
+  if (!istGrad(zielGrad, art)) return fail(`Ungültiger Ziel-Grad. ${gradFehler(art)}`);
   if (geplantAm !== null && !istDatum(geplantAm)) return fail('Ungültiges Datum.');
   return mitPerson(b, personId, (p) => {
     const pruefung: Pruefung = {
       id: pruefungId,
+      art,
       zielGrad,
       geplantAm,
       faecher: p.pruefung?.faecher ?? [],

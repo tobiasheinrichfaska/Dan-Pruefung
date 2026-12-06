@@ -169,23 +169,25 @@ export interface BonusErgebnis {
 
 const runde1 = (x: number): number => Math.round(x * 10) / 10;
 
-/** Bonusauswertung für Dan-Anwärter (grad 1–9); Quelle: PO 2024 (Stand 12.09.2026), Zweiter Teil § 2 Nr. 8e, S. 40 */
-export const bonusAuswertung = (eingabe: BonusEingabe, grad: number): BonusErgebnis => {
-  // Poom-Grade sind (noch) nicht im Modell; ohne gültigen Dan-Grad gibt es keine Auswertung.
-  if (!Number.isInteger(grad) || grad < 1 || grad > 9) {
-    return {
-      summe: 0,
-      schwelle: bonusRegel.schwelleDan,
-      erreicht: false,
-      kannAusgleichen: false,
-      angerechnet: [],
-    };
+/**
+ * Bonusauswertung für Dan- (1–9) und Poom-Anwärter (1–3); Quelle: PO 2024 (Stand 12.09.2026),
+ * Zweiter Teil § 2 Nr. 8b/8e, S. 39–40. Schwelle: Dan 2,0, Poom 1,0.
+ */
+export const bonusAuswertung = (
+  eingabe: BonusEingabe,
+  grad: number,
+  art: 'dan' | 'poom' = 'dan',
+): BonusErgebnis => {
+  const istPoom = art === 'poom';
+  const schwelle = istPoom ? bonusRegel.schwellePoom : bonusRegel.schwelleDan;
+  const hoechstens = istPoom ? 3 : 9;
+  if (!Number.isInteger(grad) || grad < 1 || grad > hoechstens) {
+    return { summe: 0, schwelle, erreicht: false, kannAusgleichen: false, angerechnet: [] };
   }
   const ids = new Set(eingabe.lizenzIds);
-  const istDan = true;
   const besteJeGruppe = new Map<BonusGruppe, BonusLizenz>();
   for (const l of bonusKatalog) {
-    if (!ids.has(l.id) || (istDan && l.nurPoom)) continue;
+    if (!ids.has(l.id) || (!istPoom && l.nurPoom)) continue;
     const bisher = besteJeGruppe.get(l.gruppe);
     if (!bisher || l.rang > bisher.rang) besteJeGruppe.set(l.gruppe, l);
   }
@@ -197,7 +199,6 @@ export const bonusAuswertung = (eingabe: BonusEingabe, grad: number): BonusErgeb
     bonusRegel.maxLehrgaenge,
   );
   summe = runde1(summe + anzahl * bonusRegel.wertLehrgang);
-  const schwelle = bonusRegel.schwelleDan;
   const erreicht = summe >= schwelle;
   return { summe, schwelle, erreicht, kannAusgleichen: erreicht, angerechnet };
 };

@@ -147,6 +147,8 @@ export const rules = {
   maxPruefungsfaecher: 5,
   minDan: 1,
   maxDan: 9,
+  /** Poom 1–3 für Kinder/Jugendliche unter 15 Jahre (PO Erster Teil § 1 Nr. 5b, S. 4) */
+  maxPoom: 3,
   /** Verkürzung der Vorbereitungszeit um bis zu 14 Kalendertage wird toleriert (Dritter Teil § 3 Nr. 7, S. 50) */
   toleranzTage: 14,
   /** Wiederholung nicht bestandener Dan-Prüfung frühestens nach 3 Monaten (Zweiter Teil § 2 Nr. 12b, S. 41) */

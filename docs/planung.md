@@ -116,6 +116,13 @@ führt nur `scripts/veroeffentlichen.ts` aus, ohne Abhängigkeiten; lädt nur Ge
 **Offen (privates bunny-Konto, Passwort nur im eigenen Terminal):** zwei Storage-Zonen + Pull-Zonen anlegen und
 je Umgebung `BUNNY_ZONE`, `BUNNY_ADRESSE` (Variablen) und `BUNNY_STORAGE_PASSWORT` (Secret) setzen.
 
+## Entscheidungen Tobias (2026-12-06, in der Session)
+
+- Geburtsdatum und Laufbahnbeginn (Dan/Poom) ins Modell, nur lokal im Vault — **umgesetzt** (`geburtsdatumSetzen`, `laufbahnbeginnSetzen`, `alterPruefen`).
+- Poom-Grade 1–3 ins Modell — **umgesetzt** (`art` an Grad und Prüfung, Poom-Bonusschwelle 1,0).
+- Rückmelde-Adresse für `mailto:` wird beim Bauen als Variable gesetzt, steht nicht im Repo — **offen** (Build-Variable anlegen).
+- Weiterarbeit gemeinsam mit Tobias: nächste Schritte Speicherung (`local-vault`), Oberfläche (`rad-navi`), Sicherungsdatei.
+
 ## Reihenfolge für die Cloud
 
 1. **Erledigt 2026-12-06 (Teil):** PO-Fassung = „PO 2024“, Änderung Beschluss MV 12.09.2026 (dtu.de, `10.1_PO_Stand_12.09.2026.pdf`, 52 S.). Dan 1–9: Vorbereitungszeit, Mindestalter, Wahlpflicht-Anzahl, Bruchtest-Vorgabe, Bonusregel (Zweiter Teil § 2 Nr. 8, S. 39–40) in `rules.ts` mit Seitenangabe. **Offen:** Wahloptionen je Grad im Wortlaut, Bruchtest-Katalog (Erster Teil § 3 Nr. 5, S. ~30 ff.), Geburtsdatum für Mindestalter.
