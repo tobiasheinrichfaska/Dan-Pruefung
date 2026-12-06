@@ -56,9 +56,10 @@ Ein Push auf `test` veröffentlicht in die Test-Zone, ein Merge nach `main` in d
 
 - Prüfungsordnung der DTU noch **nicht** umgesetzt; Dan 1–9 und alle Fächerregeln außer „max. 5 Prüfungsfächer“ sind Platzhalter.
 - DVL-Felder sind ein Platzhalter (Bedeutung aus PO klären).
-- Bruchtestplanung und Bonusnote nur geplant, noch nicht im Modell.
+- Bruchtestplanung, Bonusnote und 1-Schritt-Kampf-Vorlagen (Start 2. Dan, umordenbar, aufbauend Kup/Dan, Rückmeldung per `mailto:`) nur geplant, noch nicht im Modell. Das Modell kennt bisher nur Dan 1–9, keine Kup-Grade.
+- Die DTU-PO-PDFs sind per Web-Abruf nicht lesbar; Text mit `pdftotext -layout` bzw. `pypdf` extrahieren (siehe `docs/planung.md`).
 - Keine Oberfläche, keine Speicherung, keine Sicherungsdatei.
-- Veröffentlichung läuft (2026-12-06, per Handstart geprüft): GitHub-Actions-Umgebungen `live` (nur Zweig `main`) und `test` (nur Zweig `test`) mit den Variablen `BUNNY_ZONE`, `BUNNY_ADRESSE` und dem Secret `BUNNY_STORAGE_PASSWORT` (Zonen im privaten bunny-Konto; Passwort nur im eigenen Terminal setzen, nie in Repo oder Chat). Dass ein normaler Push den Lauf von selbst startet, ist noch nicht beobachtet (die ersten Pushes lösten keinen Lauf aus). Veröffentlicht wird nur `index.html`; auf der Seite steht noch der Platzhalter.
+- Veröffentlichung läuft (2026-12-06, per Handstart geprüft): GitHub-Actions-Umgebungen `live` (nur Zweig `main`) und `test` (nur Zweig `test`) mit den Variablen `BUNNY_ZONE`, `BUNNY_ADRESSE` und dem Secret `BUNNY_STORAGE_PASSWORT` (Zonen im privaten bunny-Konto; Passwort nur im eigenen Terminal setzen, nie in Repo oder Chat). Ein normaler Push startet den Lauf von selbst (beobachtet 2026-12-06, nachdem Actions im Repo einmal im Browser bestätigt wurde). Veröffentlicht wird nur `index.html`; auf der Seite steht noch der Platzhalter.
 - `npm install` meldet zwei `prepare`-Skripte (local-vault, rad-navi, eigene Repos) ohne `allowScripts`-Freigabe.
 
 _Last updated: 2026-12-06_

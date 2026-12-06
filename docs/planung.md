@@ -64,6 +64,31 @@ Beim 1-Schritt-Kampf können Techniken **eingepflegt** werden, damit daraus ein 
 - Modellentwurf: `EinSchrittKampf { id, name, eintraege: { angriff: TechnikRef, antwort: TechnikRef[] }[] }`,
   Funktionen zum Anlegen, Einfügen, Umsortieren, Entfernen; Tests zuerst.
 
+### Vorlagen für den 1-Schritt-Kampf (Entscheidungen Tobias 2026-12-06)
+
+Die App liefert fertige 1-Schritt-Szenarien als Vorlagen mit; daraus entsteht das feste Programm einer Prüfung.
+
+- **Start mit dem 2. Dan.** Weitere Stufen sind nur zusätzliche Daten, kein neuer Code.
+- **Umordnen:** Nutzer können ein Szenario einem anderen Dan-Grad zuordnen. Die ausgelieferte Zuordnung bleibt
+  unverändert; die Änderung des Nutzers liegt als eigener Überschreibungs-Datensatz im lokalen Speicher.
+- **Vorschläge:** Für eine Prüfung werden immer die zum Ziel-Dan passenden Varianten vorgeschlagen; Varianten
+  höherer Dan-Grade dürfen ausdrücklich gewählt werden.
+- **Rückmeldung per Mail:** Neu zugeordnete Werte kann der Nutzer als Rückmeldung an Tobias senden. Technisch nur
+  ein `mailto:`-Link mit vorbefülltem Text, den der Nutzer vor dem Absenden sieht und selbst abschickt — die App
+  bleibt netzfrei (kein Datenaustausch). Inhalt: Szenario-IDs, alte/neue Zuordnung, optional ein Kommentar;
+  **nie** Namen oder Prüfungsdaten von Personen. Adresse als Konfigurationswert (Tobias nennt sie; nicht ins Repo
+  raten).
+- **Aufbauend:** Eine Einheit hat eine Basis (z. B. für den 8. Kup) und Erweiterungen (z. B. zusätzlich für den 7. Kup …). Das Modell muss deshalb eine **gemeinsame Gradfolge Kup und Dan** kennen (10. Kup … 1. Kup, 1. Dan … 9. Dan); `DanGrad` und die Dan-Grenzen in `rules.ts` reichen dafür nicht.
+- **Inhalt:** Tobias und Claude stellen die Techniken gemeinsam zusammen. Quelle ist die geltende Prüfungsordnung;
+  Techniken und Szenarien werden **nicht erfunden**, sondern mit Fundstelle (`quelle`) erfasst und von Tobias
+  fachlich bestätigt. Die Vorschlagsstruktur (Ausgangslage, Angriff, Abwehr mit Gegentechnik, Schwierigkeitsgrad,
+  Schlagworte) ist Entwurf.
+- **Stand der Quellenarbeit:** Die drei PDFs (HTU „Dan-Prüfung 2025-10“, DTU/HTU PO „vorl. Stand 28.07.2025“,
+  „Änderungen Syn. Stand 06.02.26“) lassen sich mit dem Web-Abruf nicht lesen (nur Rohstruktur). Lokal geht
+  `pdftotext -layout` bzw. `pypdf`; in der Cloud-Sitzung die PDF herunterladen und so extrahieren. Die PDFs nicht
+  ins Repo legen; höchstens eigene Zusammenfassung mit Fundstelle. Die Fragen an die PO: Anzahl Szenarien je Dan,
+  Pflicht/Wahl, Vorgaben zu Auslage/Seite, Fassung die gilt, Bonus (§ 2 Punkt 8), Bedeutung „DVL“.
+
 ## Bonusnote (neu)
 
 Die App muss die Bonusnote **führen, überwachen und in die Wertung einrechnen** können.
