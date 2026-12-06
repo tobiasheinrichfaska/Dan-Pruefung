@@ -73,7 +73,7 @@ je Umgebung `BUNNY_ZONE`, `BUNNY_ADRESSE` (Variablen) und `BUNNY_STORAGE_PASSWOR
 
 ## Reihenfolge für die Cloud
 
-1. PO-Fassung klären, Regeldaten + Fundstellen erfassen (`rules.ts` → Datentabellen).
+1. **Erledigt 2026-12-06 (Teil):** PO-Fassung = „PO 2024“, Änderung Beschluss MV 12.09.2026 (dtu.de, `10.1_PO_Stand_12.09.2026.pdf`, 52 S.). Dan 1–9: Vorbereitungszeit, Mindestalter, Wahlpflicht-Anzahl, Bruchtest-Vorgabe, Bonusregel (Zweiter Teil § 2 Nr. 8, S. 39–40) in `rules.ts` mit Seitenangabe. **Offen:** Wahloptionen je Grad im Wortlaut, Bruchtest-Katalog (Erster Teil § 3 Nr. 5, S. ~30 ff.), Bedeutung „DVL“ (steht nicht in der PO — Tobias fragen), Geburtsdatum für Mindestalter.
 2. Datenmodell erweitern: DVL, Bonus, Bruchtest/Kataloge; Tests zuerst; `docs/data-model.html` nachziehen.
 3. Speicherung mit `local-vault`, Navigation mit `rad-navi`, Oberfläche Personen → Prüfung → Fächer/Bruchtests/Bonus.
 4. Sicherungsdatei (Export/Import) lokal.
