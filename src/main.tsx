@@ -1,4 +1,5 @@
 import { createRoot } from 'react-dom/client';
+import { App } from './ui/App.tsx';
 
 const root = document.getElementById('root');
-if (root) createRoot(root).render(<p>Dan-Prüfung — Oberfläche folgt (Cloud-Session).</p>);
+if (root) createRoot(root).render(<App />);

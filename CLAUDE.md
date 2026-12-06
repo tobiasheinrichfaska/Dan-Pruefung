@@ -13,7 +13,7 @@ davon höchstens 5 als Prüfungsfächer), Bruchtestplanung mit aufgebauten Techn
 (verschlüsselte lokale Speicherung), `rad-navi` (Navigation). Rein lokal, **kein Datenaustausch**.
 Öffentliches Repo: **keine echten Personen- oder Prüfungsdaten**, nichts über Vereine/Prüflinge.
 
-**Stand 2026-12-06:** Gerüst + Logik für Personen/Dan/Prüfung/Fächer; Regeldaten Dan 1–9 aus der DTU-PO (Stand 12.09.2026) mit Fundstellen (61 Tests); Bonuspunkte-Auswertung (Dan und Poom), Bruchtest-Mengenprüfung, `dvlSetzen`, Poom-Grade 1–3, Geburtsdatum + Laufbahnbeginn mit `alterPruefen`. Alles Weitere steht in
+**Stand 2026-12-06:** Gerüst + Logik für Personen/Dan/Prüfung/Fächer; Regeldaten Dan 1–9 aus der DTU-PO (Stand 12.09.2026) mit Fundstellen (64 Tests); Bonuspunkte-Auswertung (Dan und Poom), Bruchtest-Mengenprüfung, `dvlSetzen`, Poom-Grade 1–3, Geburtsdatum + Laufbahnbeginn mit `alterPruefen`. Alles Weitere steht in
 [`docs/planung.md`](docs/planung.md) — dort anfangen. Bearbeitung ab jetzt in den Cloud-Sessions.
 
 ## Branchregel
@@ -24,26 +24,26 @@ Ein Push auf `test` veröffentlicht in die Test-Zone, ein Merge nach `main` in d
 
 ## Project Directory
 
-| File/Folder                                                           | Purpose                                                                                                |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `CLAUDE.md`                                                           | Projektdoku                                                                                            |
-| `docs/planung.md`                                                     | Aufträge, Quellenlage DTU-PO, Bruchtest-/Bonus-Konzept, Veröffentlichung                               |
-| `docs/data-model.html`                                                | Datenmodell-Referenz (bei Modelländerung neu erzeugen)                                                 |
-| `FEATURES_REQUIRED.md`                                                | Kritische Nutzerpfade                                                                                  |
-| `manual_tests/`                                                       | Anleitungen für menschliche Tester                                                                     |
-| `src/logic/model.ts`                                                  | Datentypen (Bestand, Person, Prüfung, Fach)                                                            |
-| `src/logic/rules.ts`                                                  | Regeln als Daten: Dan 1–9 (Zeit, Alter, Wahlpflicht, Bruchtest), Bonusregel, je mit Fundstelle         |
-| `src/logic/bonus.ts`, `bruchtest.ts`                                  | Bonuskatalog + `bonusAuswertung`; Bruchtest-Mengenregeln + `pruefeBruchtests`                          |
-| `src/logic/speicher.ts`, `src/vault.ts`                               | Strenges Lesen/Schreiben des Bestands (Migration älterer Stände); Tresor `local-vault`, Slot `bestand` |
-| `src/logic/zulassung.ts`                                              | `fruehesterTermin` (letzter Dan + Vorbereitungszeit − 14 Tage)                                         |
-| `src/logic/actions.ts`                                                | Reine Zustandsübergänge mit `Result`                                                                   |
-| `src/ui/`                                                             | Oberfläche (noch leer)                                                                                 |
-| `src/main.tsx`                                                        | Einstieg (Platzhalter)                                                                                 |
-| `tests/`                                                              | Vitest-Tests der Logik                                                                                 |
-| `.github/workflows/tests.yml`                                         | Check „Tests“, danach Veröffentlichen: Push auf `main` → Zone `live`, Push auf `test` → Zone `test`    |
-| `scripts/veroeffentlichen.ts`, `src/build/veroeffentlichen.ts`        | Upload von `dist/index.html` in eine bunny-Storage-Zone + Rücklesen (Muster aus `englisch`, getestet)  |
-| `package.json`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js` | Build/Tooling (wie Zeiterfassung)                                                                      |
-| `LICENSE`, `LICENSE_COMMERCIAL.md`, `CONTRIBUTING.md`                 | AGPLv3 + kommerziell                                                                                   |
+| File/Folder                                                           | Purpose                                                                                                 |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `CLAUDE.md`                                                           | Projektdoku                                                                                             |
+| `docs/planung.md`                                                     | Aufträge, Quellenlage DTU-PO, Bruchtest-/Bonus-Konzept, Veröffentlichung                                |
+| `docs/data-model.html`                                                | Datenmodell-Referenz (bei Modelländerung neu erzeugen)                                                  |
+| `FEATURES_REQUIRED.md`                                                | Kritische Nutzerpfade                                                                                   |
+| `manual_tests/`                                                       | Anleitungen für menschliche Tester                                                                      |
+| `src/logic/model.ts`                                                  | Datentypen (Bestand, Person, Prüfung, Fach)                                                             |
+| `src/logic/rules.ts`                                                  | Regeln als Daten: Dan 1–9 (Zeit, Alter, Wahlpflicht, Bruchtest), Bonusregel, je mit Fundstelle          |
+| `src/logic/bonus.ts`, `bruchtest.ts`                                  | Bonuskatalog + `bonusAuswertung`; Bruchtest-Mengenregeln + `pruefeBruchtests`                           |
+| `src/logic/speicher.ts`, `src/vault.ts`                               | Strenges Lesen/Schreiben des Bestands (Migration älterer Stände); Tresor `local-vault`, Slot `bestand`  |
+| `src/logic/zulassung.ts`                                              | `fruehesterTermin` (letzter Dan + Vorbereitungszeit − 14 Tage)                                          |
+| `src/logic/actions.ts`                                                | Reine Zustandsübergänge mit `Result`                                                                    |
+| `src/ui/App.tsx`, `src/logic/sicherung.ts`                            | Erste Oberfläche (VaultGate, Personen anlegen, Sicherung speichern/laden, App-Sperre); Sicherungsformat |
+| `src/main.tsx`                                                        | Einstieg (rendert `App`)                                                                                |
+| `tests/`                                                              | Vitest-Tests der Logik                                                                                  |
+| `.github/workflows/tests.yml`                                         | Check „Tests“, danach Veröffentlichen: Push auf `main` → Zone `live`, Push auf `test` → Zone `test`     |
+| `scripts/veroeffentlichen.ts`, `src/build/veroeffentlichen.ts`        | Upload von `dist/index.html` in eine bunny-Storage-Zone + Rücklesen (Muster aus `englisch`, getestet)   |
+| `package.json`, `vite.config.ts`, `tsconfig.json`, `eslint.config.js` | Build/Tooling (wie Zeiterfassung)                                                                       |
+| `LICENSE`, `LICENSE_COMMERCIAL.md`, `CONTRIBUTING.md`                 | AGPLv3 + kommerziell                                                                                    |
 
 ## Data Model
 
@@ -61,7 +61,7 @@ Ein Push auf `test` veröffentlicht in die Test-Zone, ein Merge nach `main` in d
 - DVL = Danvorbereitungslehrgang; Felder (`geplantAm`, `absolviertAm`, `notiz`) bewusst schlicht, die PO macht keine weiteren Vorgaben dazu.
 - Bruchtest-Bezeichnungs-Generator (nicht aus der PO ableitbar, zurückgestellt), `BonusEintrag` im Personenmodell, `mailto:`-Adresse (kommt als Build-Variable, nie ins Repo) und 1-Schritt-Kampf-Vorlagen (Start 2. Dan, umordenbar, aufbauend Kup/Dan, Rückmeldung per `mailto:`) nur geplant, noch nicht im Modell. Das Modell kennt Dan 1–9 und Poom 1–3, keine Kup-Grade.
 - Die DTU-PO-PDFs sind per Web-Abruf nicht lesbar; Text mit `pdftotext -layout` bzw. `pypdf` extrahieren (siehe `docs/planung.md`).
-- Speicherschicht (`bestandLaden`/`bestandSpeichern` über `local-vault`) getestet, aber noch nicht an eine Oberfläche angeschlossen (`VaultGate` fehlt in `main.tsx`); keine Oberfläche, keine Sicherungsdatei (Export/Import).
+- Oberfläche erst ein Anfang: Personen anlegen/auflisten, Sicherung speichern/laden (Dateiname nur mit Datum), App-Sperre. Noch keine Bearbeitung von Dan, DVL, Prüfung, Fächern, Bruchtests, Bonus; keine `rad-navi`-Navigation. Speichern und Neuladen im Browser geprüft (Playwright, 2026-12-06).
 - Veröffentlichung läuft (2026-12-06, per Handstart geprüft): GitHub-Actions-Umgebungen `live` (nur Zweig `main`) und `test` (nur Zweig `test`) mit den Variablen `BUNNY_ZONE`, `BUNNY_ADRESSE` und dem Secret `BUNNY_STORAGE_PASSWORT` (Zonen im privaten bunny-Konto; Passwort nur im eigenen Terminal setzen, nie in Repo oder Chat). Ein normaler Push startet den Lauf von selbst (beobachtet 2026-12-06, nachdem Actions im Repo einmal im Browser bestätigt wurde). Veröffentlicht wird nur `index.html`; auf der Seite steht noch der Platzhalter.
 - `npm install` meldet zwei `prepare`-Skripte (local-vault, rad-navi, eigene Repos) ohne `allowScripts`-Freigabe.
 
